@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { roomsData } from '../data/roomsData';
 import { resortInfo } from '../data/resortInfo';
 import BookingModal from '../components/BookingModal';
@@ -17,10 +17,10 @@ export default function Stay() {
           <div className="section-heading" style={{ textAlign: 'center', marginBottom: '50px' }}>
             <span className="section-tag fade-up">Accommodations</span>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 700, color: 'var(--forest)' }}>
-              Cozy Nature Cottages & Rooms
+              Cozy Nature Cottages &amp; Rooms
             </h1>
             <p className="section-desc fade-up" style={{ marginTop: '10px' }}>
-              Experience soothing peaceful nights, fresh morning mountain mist, and authentic hospitality in Ajara.
+              Explore our cottage options and submit an enquiry for your preferred dates. Availability and final confirmation are provided by the resort team.
             </p>
           </div>
 

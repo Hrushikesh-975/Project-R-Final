@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import BookingForm from './BookingForm';
 
 export default function BookingModal({ isOpen, onClose, selectedRoom = '' }) {
@@ -47,15 +47,15 @@ export default function BookingModal({ isOpen, onClose, selectedRoom = '' }) {
           boxShadow: '0 25px 50px rgba(0,0,0,0.3)'
         }}
       >
-        <button 
-          onClick={onClose} 
-          aria-label="Close modal"
+        <button
+          onClick={onClose}
+          aria-label="Close booking form"
           style={{
             position: 'absolute',
-            top: '20px',
-            right: '20px',
+            top: '16px',
+            right: '16px',
             zIndex: 10,
-            background: 'rgba(0, 0, 0, 0.1)',
+            background: 'rgba(0, 0, 0, 0.08)',
             border: 'none',
             borderRadius: '50%',
             width: '36px',
@@ -72,13 +72,14 @@ export default function BookingModal({ isOpen, onClose, selectedRoom = '' }) {
         </button>
 
         <div style={{ padding: '10px 0' }}>
-          <div style={{ textAlign: 'center', marginBottom: '15px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '12px', padding: '0 20px' }}>
             <span style={{ color: 'var(--gold)', letterSpacing: '2px', textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 700 }}>
               Ajara Nisarga Resort
             </span>
             <h2 style={{ color: 'var(--forest)', fontFamily: "'Playfair Display', serif", fontSize: '1.8rem', margin: '5px 0' }}>
-              Book Your Nature Retreat
+              Stay Enquiry
             </h2>
+            <p style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>Enquiry only — availability is confirmed by our team.</p>
           </div>
           <BookingForm initialRoom={selectedRoom} />
         </div>

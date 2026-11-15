@@ -1,4 +1,3 @@
-import React from 'react';
 import { resortInfo } from '../data/resortInfo';
 
 export default function Choose() {

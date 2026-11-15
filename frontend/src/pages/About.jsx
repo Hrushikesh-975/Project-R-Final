@@ -1,4 +1,4 @@
-import React from 'react';
+/* About page */
 import { Link } from 'react-router-dom';
 import { resortInfo } from '../data/resortInfo';
 

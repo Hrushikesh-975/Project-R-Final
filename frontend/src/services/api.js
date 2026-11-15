@@ -1,61 +1,54 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
 
-/**
- * Helper to get authorization headers for admin requests
- */
-const getAuthHeaders = () => {
+function getAuthHeaders(json = true) {
   const token = localStorage.getItem('anr_admin_token');
   return {
-    'Content-Type': 'application/json',
-    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    ...(json ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
   };
-};
+}
 
-/**
- * Submit a stay booking enquiry
- */
+async function parseResponse(response) {
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
 export async function createStayBooking(payload) {
   const response = await fetch(`${API_URL}/api/book-stay`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
-  
-  const data = await response.json();
+  const data = await parseResponse(response);
   if (!response.ok) {
-    throw new Error(data.error || 'Failed to process stay booking enquiry.');
+    throw new Error(data.error || 'Failed to submit stay booking enquiry.');
   }
   return data;
 }
 
-/**
- * Submit an event booking enquiry
- */
 export async function createEventBooking(payload) {
   const response = await fetch(`${API_URL}/api/book-event`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
-
-  const data = await response.json();
+  const data = await parseResponse(response);
   if (!response.ok) {
-    throw new Error(data.error || 'Failed to process event booking enquiry.');
+    throw new Error(data.error || 'Failed to submit event booking enquiry.');
   }
   return data;
 }
 
-/**
- * Admin Login
- */
 export async function adminLogin(username, password) {
   const response = await fetch(`${API_URL}/api/admin/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password })
   });
-
-  const data = await response.json();
+  const data = await parseResponse(response);
   if (!response.ok) {
     throw new Error(data.error || 'Invalid credentials.');
   }
@@ -65,86 +58,72 @@ export async function adminLogin(username, password) {
   return data;
 }
 
-/**
- * Check if admin is currently authenticated locally
- */
 export function isAdminAuthenticated() {
   return !!localStorage.getItem('anr_admin_token');
 }
 
-/**
- * Logout admin
- */
-export function adminLogout() {
-  localStorage.removeItem('anr_admin_token');
+export async function adminLogout() {
+  const token = localStorage.getItem('anr_admin_token');
+  try {
+    if (token) {
+      await fetch(`${API_URL}/api/admin/logout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        }
+      });
+    }
+  } catch {
+    // ignore network errors on logout
+  } finally {
+    localStorage.removeItem('anr_admin_token');
+  }
 }
 
-/**
- * Fetch all stay bookings (Admin Only)
- */
+async function adminFetch(path, options = {}) {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      ...getAuthHeaders(options.method !== 'GET'),
+      ...(options.headers || {})
+    }
+  });
+  const data = await parseResponse(response);
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      localStorage.removeItem('anr_admin_token');
+    }
+    throw new Error(data.error || 'Request failed.');
+  }
+  return data;
+}
+
 export async function getStayBookings() {
-  const response = await fetch(`${API_URL}/api/stay-bookings`, {
-    headers: getAuthHeaders()
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    if (response.status === 401 || response.status === 403) {
-      adminLogout();
-    }
-    throw new Error(data.error || 'Failed to fetch stay bookings.');
-  }
-  return data;
+  return adminFetch('/api/stay-bookings', { method: 'GET' });
 }
 
-/**
- * Fetch all event bookings (Admin Only)
- */
 export async function getEventBookings() {
-  const response = await fetch(`${API_URL}/api/event-bookings`, {
-    headers: getAuthHeaders()
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    if (response.status === 401 || response.status === 403) {
-      adminLogout();
-    }
-    throw new Error(data.error || 'Failed to fetch event bookings.');
-  }
-  return data;
+  return adminFetch('/api/event-bookings', { method: 'GET' });
 }
 
-/**
- * Update stay booking status (Admin Only)
- */
 export async function updateStayBookingStatus(id, status) {
-  const response = await fetch(`${API_URL}/api/stay-bookings/${id}/status`, {
+  return adminFetch(`/api/stay-bookings/${id}/status`, {
     method: 'PATCH',
-    headers: getAuthHeaders(),
     body: JSON.stringify({ status })
   });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Failed to update booking status.');
-  }
-  return data;
 }
 
-/**
- * Update event booking status (Admin Only)
- */
 export async function updateEventBookingStatus(id, status) {
-  const response = await fetch(`${API_URL}/api/event-bookings/${id}/status`, {
+  return adminFetch(`/api/event-bookings/${id}/status`, {
     method: 'PATCH',
-    headers: getAuthHeaders(),
     body: JSON.stringify({ status })
   });
+}
 
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Failed to update event booking status.');
-  }
+export async function checkHealth() {
+  const response = await fetch(`${API_URL}/api/health`);
+  const data = await parseResponse(response);
+  if (!response.ok) throw new Error('Health check failed');
   return data;
 }

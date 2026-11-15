@@ -1,11 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { roomsData } from '../data/roomsData';
 import { resortInfo } from '../data/resortInfo';
 import { createStayBooking } from '../services/api';
 
+function getTodayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+function getTomorrowStr() {
+  return new Date(Date.now() + 86400000).toISOString().split('T')[0];
+}
+
+function isValidIndianPhone(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  return /^[6-9]\d{9}$/.test(digits) || /^91[6-9]\d{9}$/.test(digits);
+}
+
+function isValidEmail(value) {
+  if (!value) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim());
+}
+
 export default function BookingForm({ initialRoom = '', onSuccess }) {
-  const todayStr = new Date().toISOString().split('T')[0];
-  const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  const [todayStr] = useState(getTodayStr);
+  const [tomorrowStr, setTomorrowStr] = useState(getTomorrowStr);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -22,92 +39,104 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
 
   useEffect(() => {
     if (initialRoom) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedRoom(initialRoom);
     }
   }, [initialRoom]);
 
-  // Adjust checkOut if checkIn is set equal or later than checkOut
   const handleCheckInChange = (e) => {
     const val = e.target.value;
     setCheckIn(val);
-    if (val >= checkOut) {
+    if (val && val >= checkOut) {
       const nextDay = new Date(new Date(val).getTime() + 86400000).toISOString().split('T')[0];
       setCheckOut(nextDay);
+      setTomorrowStr(nextDay);
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
     setErrorMsg('');
 
-    // Frontend validation
-    if (!name.trim()) {
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length < 2) {
       setErrorMsg('Please enter your full name.');
       return;
     }
-    if (!phone.trim() || phone.trim().length < 8) {
-      setErrorMsg('Please enter a valid WhatsApp / Phone number.');
+    if (!isValidIndianPhone(trimmedPhone)) {
+      setErrorMsg('Please enter a valid Indian WhatsApp/mobile number (10 digits, optionally starting with +91).');
       return;
     }
-    if (checkIn < todayStr) {
+    if (!isValidEmail(trimmedEmail)) {
+      setErrorMsg('Please enter a valid email address or leave it blank.');
+      return;
+    }
+    if (!checkIn || checkIn < todayStr) {
       setErrorMsg('Check-in date cannot be in the past.');
       return;
     }
-    if (checkOut <= checkIn) {
-      setErrorMsg('Check-out date must be after Check-in date.');
+    if (!checkOut || checkOut <= checkIn) {
+      setErrorMsg('Check-out date must be after the check-in date.');
+      return;
+    }
+    const guestCount = parseInt(guests, 10);
+    if (Number.isNaN(guestCount) || guestCount < 1) {
+      setErrorMsg('Please select a valid number of guests.');
       return;
     }
 
     setIsLoading(true);
-
     try {
       const payload = {
-        name: name.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
+        name: trimmedName,
+        phone: trimmedPhone,
+        email: trimmedEmail,
         checkIn,
         checkOut,
         date: checkIn,
-        guests,
+        guests: String(guestCount),
         roomName: selectedRoom,
-        message: message.trim()
+        message: trimmedMessage
       };
 
       const result = await createStayBooking(payload);
 
-      // Build formatted WhatsApp message URL
       const waText = encodeURIComponent(
         `Hello ${resortInfo.name}!\n` +
         `I would like to make a stay enquiry:\n\n` +
-        `📌 Booking Ref: ${result.bookingReference || 'ANR-S'}\n` +
-        `👤 Name: ${name.trim()}\n` +
-        `📞 Phone: ${phone.trim()}\n` +
-        `🏡 Accommodation: ${selectedRoom}\n` +
-        `📅 Check-in: ${checkIn}\n` +
-        `📅 Check-out: ${checkOut}\n` +
-        `👥 Guests: ${guests}\n` +
-        (message.trim() ? `💬 Special Request: ${message.trim()}` : '')
+        `Booking Ref: ${result.bookingReference || 'Pending'}\n` +
+        `Name: ${trimmedName}\n` +
+        `Phone: ${trimmedPhone}\n` +
+        `Accommodation: ${selectedRoom}\n` +
+        `Check-in: ${checkIn}\n` +
+        `Check-out: ${checkOut}\n` +
+        `Guests: ${guestCount}\n` +
+        (trimmedMessage ? `Special Request: ${trimmedMessage}\n` : '') +
+        `\nPlease confirm availability and next steps.`
       );
-
-      const whatsappUrl = `https://wa.me/${resortInfo.whatsappNumber}?text=${waText}`;
 
       const successData = {
         reference: result.bookingReference,
-        name: name.trim(),
+        name: trimmedName,
         room: selectedRoom,
         checkIn,
         checkOut,
-        guests,
-        whatsappUrl
+        guests: String(guestCount),
+        phone: trimmedPhone,
+        email: trimmedEmail,
+        message: trimmedMessage,
+        whatsappUrl: `https://wa.me/${resortInfo.whatsappNumber}?text=${waText}`
       };
 
       setBookingSuccess(successData);
-
-      if (onSuccess) {
-        onSuccess(successData);
-      }
+      if (onSuccess) onSuccess(successData);
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to submit stay booking enquiry. Please try again.');
+      setErrorMsg(err.message || 'Failed to submit enquiry. Please check your connection and try again.');
     } finally {
       setIsLoading(false);
     }
@@ -127,25 +156,24 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
 
   if (bookingSuccess) {
     return (
-      <div className="booking-success-box" style={{ background: '#fff', padding: '30px', borderRadius: '30px', border: '2px solid var(--forest)', textAlign: 'center' }}>
-        <div style={{ width: '60px', height: '60px', background: 'rgba(46, 125, 50, 0.1)', color: 'var(--forest)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', margin: '0 auto 15px' }}>
-          ✓
-        </div>
-        <h3 style={{ color: 'var(--forest)', fontSize: '1.5rem', marginBottom: '8px' }}>Enquiry Received!</h3>
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '15px' }}>
+      <div className="booking-success-box" style={{ background: '#fff', padding: '30px', borderRadius: '24px', border: '2px solid var(--forest)', textAlign: 'center' }}>
+        <div style={{ width: '60px', height: '60px', background: 'rgba(46, 125, 50, 0.1)', color: 'var(--forest)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', margin: '0 auto 15px' }} aria-hidden="true">✓</div>
+        <h3 style={{ color: 'var(--forest)', fontSize: '1.5rem', marginBottom: '8px' }}>Enquiry Received</h3>
+        <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '10px' }}>
           Thank you, <strong>{bookingSuccess.name}</strong>. Your stay enquiry has been saved.
         </p>
-
-        <div style={{ background: 'var(--cream)', padding: '15px', borderRadius: '15px', margin: '15px 0', textAlign: 'left', fontSize: '0.85rem' }}>
-          <p style={{ margin: '4px 0' }}><strong>Reference:</strong> <span style={{ color: 'var(--gold)', fontWeight: 700 }}>{bookingSuccess.reference}</span></p>
-          <p style={{ margin: '4px 0' }}><strong>Cottage:</strong> {bookingSuccess.room}</p>
-          <p style={{ margin: '4px 0' }}><strong>Dates:</strong> {bookingSuccess.checkIn} to {bookingSuccess.checkOut}</p>
-          <p style={{ margin: '4px 0' }}><strong>Guests:</strong> {bookingSuccess.guests}</p>
-        </div>
-
-        <p style={{ fontSize: '0.85rem', color: 'var(--muted)', marginBottom: '20px' }}>
-          Click below to open WhatsApp with your pre-filled enquiry details for instant confirmation!
+        <p style={{ background: '#fff8e1', color: '#6b4f00', padding: '10px 12px', borderRadius: '10px', fontSize: '0.85rem', marginBottom: '15px' }}>
+          This is an <strong>enquiry only</strong>. Availability is confirmed by the resort team.
         </p>
+
+        <div style={{ background: 'var(--cream)', padding: '15px', borderRadius: '15px', margin: '15px 0', textAlign: 'left', fontSize: '0.9rem' }}>
+          <p style={{ margin: '4px 0' }}><strong>Reference:</strong> <span style={{ color: 'var(--gold)', fontWeight: 700 }}>{bookingSuccess.reference}</span></p>
+          <p style={{ margin: '4px 0' }}><strong>Accommodation:</strong> {bookingSuccess.room}</p>
+          <p style={{ margin: '4px 0' }}><strong>Check-in:</strong> {bookingSuccess.checkIn}</p>
+          <p style={{ margin: '4px 0' }}><strong>Check-out:</strong> {bookingSuccess.checkOut}</p>
+          <p style={{ margin: '4px 0' }}><strong>Guests:</strong> {bookingSuccess.guests}</p>
+          {bookingSuccess.message && <p style={{ margin: '4px 0' }}><strong>Request:</strong> {bookingSuccess.message}</p>}
+        </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <a
@@ -155,14 +183,14 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
             className="btn-hover"
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: '#25D366', color: '#fff', padding: '14px 25px', borderRadius: '50px', fontWeight: 700, textDecoration: 'none' }}
           >
-            💬 Continue to WhatsApp
+            Continue on WhatsApp
           </a>
-
           <button
+            type="button"
             onClick={handleReset}
-            style={{ background: 'transparent', border: 'none', color: 'var(--muted)', fontSize: '0.85rem', textDecoration: 'underline', cursor: 'pointer', marginTop: '5px' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--muted)', fontSize: '0.9rem', textDecoration: 'underline', cursor: 'pointer', marginTop: '5px' }}
           >
-            Submit Another Enquiry
+            Submit another enquiry
           </button>
         </div>
       </div>
@@ -170,113 +198,59 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} style={{ background: '#fff', padding: '30px', borderRadius: '30px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
+    <form className="contact-form" onSubmit={handleSubmit} noValidate style={{ background: '#fff', padding: '30px', borderRadius: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
       {errorMsg && (
-        <div style={{ background: '#ffebee', color: '#c62828', padding: '10px 15px', borderRadius: '10px', fontSize: '0.85rem', marginBottom: '1.5rem', borderLeft: '4px solid #c62828' }}>
-          ⚠️ {errorMsg}
+        <div role="alert" style={{ background: '#ffebee', color: '#c62828', padding: '10px 15px', borderRadius: '10px', fontSize: '0.9rem', marginBottom: '1.25rem', borderLeft: '4px solid #c62828' }}>
+          {errorMsg}
         </div>
       )}
 
-      <div className="field" style={{ marginBottom: '1.25rem' }}>
-        <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-          Full Name <span style={{ color: 'red' }}>*</span>
-        </label>
-        <input 
-          type="text" 
-          value={name} 
-          onChange={(e) => setName(e.target.value)} 
-          placeholder="e.g. Priya Deshmukh" 
-          required 
-          style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }} 
-        />
+      <p style={{ fontSize: '0.85rem', color: 'var(--muted)', marginBottom: '1rem' }}>
+        Submit an enquiry to check availability. Our team will confirm your booking directly.
+      </p>
+
+      <div className="field" style={{ marginBottom: '1rem' }}>
+        <label htmlFor="stay-name">Full Name <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+        <input id="stay-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Priya Deshmukh" autoComplete="name" required maxLength={120} />
       </div>
 
-      <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '1.25rem' }}>
+      <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '1rem' }}>
         <div className="field">
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-            WhatsApp Number <span style={{ color: 'red' }}>*</span>
-          </label>
-          <input 
-            type="tel" 
-            value={phone} 
-            onChange={(e) => setPhone(e.target.value)} 
-            placeholder="+91 9876543210" 
-            required 
-            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }} 
-          />
+          <label htmlFor="stay-phone">WhatsApp / Mobile <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+          <input id="stay-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" autoComplete="tel" inputMode="tel" required />
         </div>
-
         <div className="field">
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-            Email (Optional)
-          </label>
-          <input 
-            type="email" 
-            value={email} 
-            onChange={(e) => setEmail(e.target.value)} 
-            placeholder="priya@example.com" 
-            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }} 
-          />
+          <label htmlFor="stay-email">Email (optional)</label>
+          <input id="stay-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
         </div>
       </div>
 
-      <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '1.25rem' }}>
+      <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '1rem' }}>
         <div className="field">
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-            Check-in Date <span style={{ color: 'red' }}>*</span>
-          </label>
-          <input 
-            type="date" 
-            value={checkIn} 
-            min={todayStr}
-            onChange={handleCheckInChange} 
-            required 
-            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }} 
-          />
+          <label htmlFor="stay-checkin">Check-in Date <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+          <input id="stay-checkin" type="date" value={checkIn} min={todayStr} onChange={handleCheckInChange} required />
         </div>
-
         <div className="field">
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-            Check-out Date <span style={{ color: 'red' }}>*</span>
-          </label>
-          <input 
-            type="date" 
-            value={checkOut} 
-            min={checkIn || todayStr}
-            onChange={(e) => setCheckOut(e.target.value)} 
-            required 
-            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }} 
-          />
+          <label htmlFor="stay-checkout">Check-out Date <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+          <input id="stay-checkout" type="date" value={checkOut} min={checkIn || todayStr} onChange={(e) => setCheckOut(e.target.value)} required />
         </div>
       </div>
 
-      <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '1.25rem' }}>
+      <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '1rem' }}>
         <div className="field">
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-            Guests <span style={{ color: 'red' }}>*</span>
-          </label>
-          <select 
-            value={guests} 
-            onChange={(e) => setGuests(e.target.value)} 
-            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }}
-          >
+          <label htmlFor="stay-guests">Guests <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+          <select id="stay-guests" value={guests} onChange={(e) => setGuests(e.target.value)}>
             <option value="1">1 Guest</option>
             <option value="2">2 Guests</option>
             <option value="3">3 Guests</option>
             <option value="4">4 Guests</option>
-            <option value="5+">5+ Guests (Family Group)</option>
+            <option value="5">5 Guests</option>
+            <option value="6">6+ Guests (group)</option>
           </select>
         </div>
-
         <div className="field">
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-            Accommodation <span style={{ color: 'red' }}>*</span>
-          </label>
-          <select 
-            value={selectedRoom} 
-            onChange={(e) => setSelectedRoom(e.target.value)} 
-            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }}
-          >
+          <label htmlFor="stay-room">Accommodation <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+          <select id="stay-room" value={selectedRoom} onChange={(e) => setSelectedRoom(e.target.value)}>
             {roomsData.map((rm) => (
               <option key={rm.id} value={rm.name}>{rm.name} ({rm.currency}{rm.price}/night)</option>
             ))}
@@ -285,26 +259,18 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
         </div>
       </div>
 
-      <div className="field" style={{ marginBottom: '1.5rem' }}>
-        <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: 'var(--forest)', fontSize: '0.85rem' }}>
-          Special Requests (Optional)
-        </label>
-        <textarea 
-          value={message} 
-          onChange={(e) => setMessage(e.target.value)} 
-          rows="3" 
-          placeholder="Food preferences, extra bedding, arrival time..." 
-          style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '0.9rem' }}
-        ></textarea>
+      <div className="field" style={{ marginBottom: '1.25rem' }}>
+        <label htmlFor="stay-message">Special Requests (optional)</label>
+        <textarea id="stay-message" value={message} onChange={(e) => setMessage(e.target.value)} rows="3" maxLength={1000} placeholder="Food preferences, extra bedding, arrival time, etc." />
       </div>
 
-      <button 
-        type="submit" 
+      <button
+        type="submit"
         disabled={isLoading}
-        className="submit-btn btn-hover" 
-        style={{ width: '100%', background: 'var(--forest)', color: '#fff', padding: '15px', border: 'none', borderRadius: '50px', fontWeight: 700, cursor: 'pointer', transition: '0.3s' }}
+        className="submit-btn btn-hover"
+        style={{ width: '100%', opacity: isLoading ? 0.7 : 1, cursor: isLoading ? 'not-allowed' : 'pointer' }}
       >
-        {isLoading ? 'Processing Enquiry...' : '💬 Book via WhatsApp'}
+        {isLoading ? 'Submitting enquiry…' : 'Submit Enquiry'}
       </button>
     </form>
   );

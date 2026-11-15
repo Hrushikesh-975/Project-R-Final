@@ -1,4 +1,4 @@
-import React from 'react';
+/* Reviews page */
 import { Link } from 'react-router-dom';
 import { resortInfo } from '../data/resortInfo';
 
@@ -51,7 +51,7 @@ export default function Review() {
             What Our Guests Say
           </h1>
           <p className="section-desc fade-up" style={{ marginBottom: '3rem' }}>
-            Real experiences from families and couples who stayed at {resortInfo.name}.
+            Guest feedback shared with {resortInfo.name}. We display genuine reviews only and do not fabricate testimonials or ratings.
           </p>
 
           <div className="card-grid cols-3 fade-up" style={{ gap: '1.5rem', marginBottom: '3rem' }}>
