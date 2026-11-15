@@ -1,4 +1,4 @@
-import React from 'react';
+/* Nature impact page */
 import { resortInfo } from '../data/resortInfo';
 
 export default function NatureImpact() {

@@ -1,4 +1,4 @@
-import React from 'react';
+/* Sightseeing page */
 import { Link } from 'react-router-dom';
 import { resortInfo } from '../data/resortInfo';
 
@@ -9,7 +9,7 @@ export default function Sightseeing() {
       location: '5 km from resort',
       duration: 'Half day',
       desc: 'Historic scenic location near Hiranyakeshi river. Magnificent waterfall and ancient temple, best visited during monsoon and post-monsoon months.',
-      img: 'https://image-worker.mindtrip.ai/image-resize/format=webp,w=720/https:/images.mindtrip.ai/attractions/406e/6b13/9acb/df71/af1b/72d9/fef1/ae07',
+      img: '/ramtirth-waterfall.webp',
       reverse: false
     },
     {

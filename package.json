@@ -1,0 +1,17 @@
+{
+  "name": "ajaranisarga-resort",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ajara Nisarga Resort web application (frontend + backend)",
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend -c green,cyan \"npm:dev --prefix backend\" \"npm:dev --prefix frontend\"",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
+    "start:backend": "npm run start --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

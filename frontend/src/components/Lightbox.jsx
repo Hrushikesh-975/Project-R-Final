@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 export default function Lightbox({ images = [], currentIndex = 0, isOpen = false, onClose, onPrev, onNext }) {
   useEffect(() => {

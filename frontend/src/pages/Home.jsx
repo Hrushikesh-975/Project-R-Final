@@ -1,219 +1,189 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resortInfo } from '../data/resortInfo';
-import { roomsData } from '../data/roomsData';
 import BookingModal from '../components/BookingModal';
 
+const highlights = [
+  { icon: '🌿', title: 'Peaceful Setting', desc: 'Green surroundings, fresh air, and a calm village atmosphere.' },
+  { icon: '🏡', title: 'Comfortable Cottages', desc: 'Cozy options for couples, families, and small groups.' },
+  { icon: '🎉', title: 'Activities & Events', desc: 'Pool, rain dance, campfire, and event enquiries for occasions.' },
+  { icon: '🤝', title: 'Direct Support', desc: 'Quick help over phone or WhatsApp for enquiries and planning.' }
+];
+
+const faqs = [
+  { q: 'How do I book a stay?', a: 'Use the “Check Availability” button or the contact page to submit an enquiry. Our team will confirm availability and details with you directly.' },
+  { q: 'Is the booking instantly confirmed online?', a: 'No. All submissions are enquiries. Availability and final confirmation are provided by the resort team.' },
+  { q: 'What are the check-in and check-out timings?', a: `Check-in: ${resortInfo.checkIn}. Check-out: ${resortInfo.checkOut}.` },
+  { q: 'Can I host events at the resort?', a: 'Yes. We accept enquiries for weddings, birthdays, anniversaries, corporate retreats, and one-day picnics through the Event Booking page.' }
+];
+
+function SectionHeading({ tag, title, desc }) {
+  return (
+    <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+      <p className="section-tag fade-up">{tag}</p>
+      <h2 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>{title}</h2>
+      {desc && <p className="section-desc fade-up">{desc}</p>}
+    </div>
+  );
+}
+
 export default function Home() {
-  const [btnHovered, setBtnHovered] = useState(false);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState('');
 
-  const handleOpenBooking = (roomName = '') => {
+  const openBooking = (roomName = '') => {
     setSelectedRoom(roomName);
     setBookingModalOpen(true);
   };
 
   return (
     <main>
-      {/* ===== HERO ===== */}
+      {/* HERO */}
       <section className="hero" id="home">
-        <img 
-          src="https://content3.jdmagicbox.com/v2/comp/kolhapur/a8/0231px231.x231.240506014916.f1a8/catalogue/ajara-nisarge-resort-pethewadi-kolhapur-home-stay-ER7B5Bd59a.jpg" 
-          alt="Ajara Nisarga Resort surrounded by lush green forest in Pethewadi, Ajara" 
+        <img
+          src="https://content3.jdmagicbox.com/v2/comp/kolhapur/a8/0231px231.x231.240506014916.f1a8/catalogue/ajara-nisarge-resort-pethewadi-kolhapur-home-stay-ER7B5Bd59a.jpg"
+          alt="Ajara Nisarga Resort surrounded by greenery in Ajara, Kolhapur"
           className="hero-bg"
-          fetchPriority="high" 
+          fetchPriority="high"
         />
         <div className="hero-overlay"></div>
         <div className="hero-content">
           <div className="hero-leaf fade-up">
-            <svg className="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--gold)' }}>
-              <path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 17 3.5s1.5 2.5 1.5 7a7 7 0 0 1-7.5 9.5Z" />
-              <path d="M11.5 13.5c3-1 5-3.5 6-7" />
-            </svg>
-            <span className="text-gold tracking-wide uppercase text-xs">{resortInfo.tagline}</span>
+            <span className="text-gold tracking-wide uppercase text-xs">{resortInfo.tagline} · Ajara, Kolhapur</span>
           </div>
           <h1 className="fade-up">
-            Ajara Nisarga<br /><span className="subtitle text-gradient-gold">Resort</span>
+            Ajara Nisarga<br />
+            <span className="subtitle text-gradient-gold">Resort</span>
           </h1>
           <p className="hero-desc fade-up">
-            {resortInfo.subTagline}
+            A peaceful nature retreat in Ajara, offering cozy cottages, refreshing activities, and warm hospitality.
           </p>
           <div className="hero-btns fade-up">
-            <button 
-              onClick={() => handleOpenBooking()} 
-              className="primary-btn btn-hover"
-              style={{ border: 'none', cursor: 'pointer' }}
-            >
+            <button onClick={() => openBooking()} className="primary-btn btn-hover" style={{ border: 'none', cursor: 'pointer' }}>
               Check Availability
             </button>
             <Link to="/stay" className="outline-btn btn-hover">Explore Cottages</Link>
           </div>
         </div>
-        <div className="scroll-indicator">
-          <span>Scroll</span>
-          <div className="arrow">&#8964;</div>
-        </div>
+        <div className="scroll-indicator"><span>Scroll</span><div className="arrow">&#8964;</div></div>
       </section>
 
-      {/* ===== ABOUT STORY ===== */}
-      <section id="about" className="section-padding bg-section-fade">
+      {/* WELCOME / INTRO */}
+      <section className="section-padding bg-section-fade">
         <div className="container">
           <div className="about-flex-container">
-            <div className="reveal" style={{ flex: '0 1 350px', width: '100%', maxWidth: '350px' }}>
-              <div style={{ position: 'relative', paddingBottom: '177.77%', height: 0, overflow: 'hidden', borderRadius: '30px', boxShadow: '0 20px 50px rgba(0,0,0,0.15)', background: '#000' }}>
-                <video 
-                  autoPlay 
-                  muted 
-                  loop 
-                  playsInline 
-                  poster="https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=600&q=80"
-                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                >
-                  <source src="resort1.mp4" type="video/mp4" />
-                  Your browser does not support HTML video.
-                </video>
-              </div>
+            <div className="fade-up" style={{ flex: '1 1 340px', width: '100%', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}>
+              <img
+                src="resort3.jpeg"
+                alt="View of Ajara Nisarga Resort property"
+                loading="lazy"
+                style={{ width: '100%', height: '100%', minHeight: '300px', objectFit: 'cover' }}
+              />
             </div>
 
-            <div className="about-text-wrap reveal">
-              <p className="section-tag">Our Story</p>
-              <h2 className="section-title" style={{ fontFamily: "'Playfair Display', serif" }}>
-                Peaceful Green Retreat in Ajara
-              </h2>
-              <p className="about-description">
-                Located near Parewadi and Pethewadi, <strong>{resortInfo.name}</strong> offers a peaceful retreat surrounded by greenery, mountain air, and village warmth. It is an ideal place for a relaxing weekend getaway with family and friends.
+            <div className="about-text-wrap fade-up">
+              <p className="section-tag">Welcome</p>
+              <h2 className="section-title" style={{ fontFamily: "'Playfair Display', serif" }}>Your Nature Escape in Ajara</h2>
+              <p className="about-text" style={{ margin: '0 0 0.75rem', maxWidth: 'none' }}>
+                {resortInfo.name} offers a calm and refreshing getaway surrounded by greenery and village charm. Whether you are planning a family trip, a friends’ outing, or a peaceful weekend stay, our resort provides a comfortable base to relax and reconnect with nature.
               </p>
+              <p className="about-text" style={{ margin: 0, maxWidth: 'none' }}>
+                Located at {resortInfo.address}. We welcome enquiries for stays and events; all bookings are confirmed by our team based on availability.
+              </p>
+
               <div className="about-stats-grid">
                 <div className="stat-item">
                   <strong>4+ Acres</strong>
-                  <span>Lush Greenery</span>
+                  <span>Green surroundings</span>
                 </div>
                 <div className="stat-item">
-                  <strong>100%</strong>
-                  <span>Eco-Friendly Practices</span>
+                  <strong>Ajara</strong>
+                  <span>Kolhapur, Maharashtra</span>
                 </div>
               </div>
 
-              <button 
-                onClick={() => handleOpenBooking()} 
-                style={{ 
-                  display: 'inline-block', 
-                  color: btnHovered ? 'var(--cream)' : 'var(--forest)', 
-                  border: '1px solid var(--forest)', 
-                  padding: '12px 30px', 
-                  borderRadius: '50px', 
-                  background: btnHovered ? 'var(--forest)' : 'transparent', 
-                  fontWeight: 600, 
-                  cursor: 'pointer',
-                  fontSize: '0.9rem', 
-                  transition: 'all 0.3s ease' 
-                }}
-                onMouseOver={() => setBtnHovered(true)}
-                onMouseOut={() => setBtnHovered(false)}
-              >
-                Plan Your Visit Now
-              </button>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button onClick={() => openBooking()} className="primary-btn btn-hover" style={{ border: 'none', cursor: 'pointer' }}>Check Availability</button>
+                <Link to="/about" className="outline-btn btn-hover" style={{ color: 'var(--forest)', borderColor: 'var(--forest)' }}>Our Story</Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===== FEATURED COTTAGES ===== */}
+      {/* WHY CHOOSE */}
       <section className="section-padding" style={{ background: 'var(--cream)' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <p className="section-tag fade-up">Accommodations</p>
-            <h2 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>
-              Our Cozy Cottages
-            </h2>
-            <p className="section-desc fade-up">Handcrafted rooms designed for comfort and peace.</p>
-          </div>
-
-          <div className="card-grid cols-3">
-            {roomsData.map((room) => (
-              <div key={room.id} className="room-card">
-                <div style={{ overflow: 'hidden', height: '220px' }}>
-                  <img src={room.image} alt={room.name} className="room-img-top" loading="lazy" />
-                </div>
-                <div className="room-body">
-                  <h3 className="room-card-title" style={{ fontFamily: "'Playfair Display', serif", color: 'var(--forest)' }}>
-                    {room.name}
-                  </h3>
-                  <p className="room-card-meta">{room.subtitle}</p>
-                  <div className="room-card-footer">
-                    <div className="room-card-price">From <span>₹ {room.price.toLocaleString('en-IN')}</span> / night</div>
-                    <button 
-                      className="btn-pill-enquire btn-hover"
-                      onClick={() => handleOpenBooking(room.name)}
-                    >
-                      Enquire
-                    </button>
-                  </div>
-                </div>
+          <SectionHeading
+            tag="Why Choose Us"
+            title="A Simple, Peaceful Resort Experience"
+            desc="Thoughtful hospitality, natural surroundings, and experiences designed for relaxation and togetherness."
+          />
+          <div className="card-grid cols-4 fade-up">
+            {highlights.map((item) => (
+              <div key={item.title} className="icon-card">
+                <div className="icon-circle" aria-hidden="true">{item.icon}</div>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===== CONTACT / MAP ===== */}
-      <section id="contact" className="section-padding bg-section-fade">
+      {/* LOCATION & CONTACT */}
+      <section id="location" className="section-padding" style={{ background: 'var(--cream)' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <p className="section-tag fade-up">Location & Hours</p>
-            <h2 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>
-              Visit {resortInfo.name}
-            </h2>
-          </div>
-
+          <SectionHeading
+            tag="Location & Directions"
+            title={`Visit ${resortInfo.name}`}
+            desc="Find us near Parewadi & Pethewadi, Ajara, Kolhapur, Maharashtra."
+          />
           <div className="contact-grid fade-up">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                <div className="icon-circle" style={{ background: 'rgba(46, 125, 50, 0.1)', color: 'var(--forest-light)' }}>📍</div>
+                <div className="icon-circle" aria-hidden="true">📍</div>
                 <div>
-                  <h3 style={{ fontSize: '1.1rem', marginBottom: '5px', color: 'var(--forest)' }}>Our Location</h3>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--muted)', lineHeight: '1.5' }}>
-                    {resortInfo.address}
-                  </p>
-                  <a href={resortInfo.mapDirectionsUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold)', fontSize: '0.8rem', fontWeight: 600, display: 'inline-block', marginTop: '4px' }}>
-                    Get Directions on Maps →
-                  </a>
+                  <h3 style={{ color: 'var(--forest)' }}>Address</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6 }}>{resortInfo.address}</p>
+                  <a href={resortInfo.mapDirectionsUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold)', fontWeight: 700 }}>Get Directions →</a>
                 </div>
               </div>
 
               <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                <div className="icon-circle" style={{ background: 'rgba(46, 125, 50, 0.1)', color: 'var(--forest-light)' }}>📞</div>
+                <div className="icon-circle" aria-hidden="true">📞</div>
                 <div>
-                  <h3 style={{ fontSize: '1.1rem', marginBottom: '5px', color: 'var(--forest)' }}>Call or WhatsApp</h3>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
-                    Phone: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
+                  <h3 style={{ color: 'var(--forest)' }}>Contact</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
+                    Phone/WhatsApp: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
                   </p>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
                     Email: <a href={`mailto:${resortInfo.email}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.email}</a>
                   </p>
                 </div>
               </div>
 
               <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start', background: 'var(--forest)', color: '#fff' }}>
-                <div className="icon-circle" style={{ background: 'rgba(255, 255, 255, 0.2)', color: '#fff' }}>⏰</div>
+                <div className="icon-circle" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff' }} aria-hidden="true">⏰</div>
                 <div>
-                  <h3 style={{ fontSize: '1.1rem', marginBottom: '5px', color: '#fff' }}>Check-in Hours</h3>
-                  <p style={{ fontSize: '0.85rem', opacity: 0.9, color: '#fff' }}>Check-in: {resortInfo.checkIn}</p>
-                  <p style={{ fontSize: '0.85rem', opacity: 0.9, color: '#fff' }}>Check-out: {resortInfo.checkOut}</p>
+                  <h3 style={{ color: '#fff' }}>Timings</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.95)' }}>Check-in: {resortInfo.checkIn}</p>
+                  <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.95)' }}>Check-out: {resortInfo.checkOut}</p>
                 </div>
               </div>
+
+              <button onClick={() => openBooking()} className="primary-btn btn-hover" style={{ border: 'none', cursor: 'pointer' }}>Send a Stay Enquiry</button>
             </div>
 
-            <div className="map-wrap" style={{ borderRadius: '20px', overflow: 'hidden', height: '280px', border: '1px solid var(--border)' }}>
-              <iframe 
-                src={resortInfo.mapEmbedUrl} 
-                width="100%" 
-                height="100%" 
-                style={{ border: 0 }} 
-                allowFullScreen="" 
-                loading="lazy" 
-                title="Ajara Nisarga Resort Map"
+            <div className="map-wrap" style={{ borderRadius: '20px', overflow: 'hidden', minHeight: '320px', border: '1px solid var(--border)' }}>
+              <iframe
+                src={resortInfo.mapEmbedUrl}
+                width="100%"
+                height="100%"
+                style={{ border: 0, minHeight: '320px' }}
+                allowFullScreen=""
+                loading="lazy"
+                title="Ajara Nisarga Resort on Google Maps"
                 referrerPolicy="no-referrer-when-downgrade"
               ></iframe>
             </div>
@@ -221,12 +191,37 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Global Quick Booking Modal */}
-      <BookingModal
-        isOpen={bookingModalOpen}
-        onClose={() => setBookingModalOpen(false)}
-        selectedRoom={selectedRoom}
-      />
+      {/* FAQ */}
+      <section className="section-padding bg-section-fade">
+        <div className="container" style={{ maxWidth: '900px' }}>
+          <SectionHeading tag="Frequently Asked Questions" title="Plan Your Visit" />
+          <div style={{ display: 'grid', gap: '12px' }} className="fade-up">
+            {faqs.map((item) => (
+              <details key={item.q} style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: '14px', padding: '14px 16px' }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--forest)' }}>{item.q}</summary>
+                <p style={{ marginTop: '8px', color: 'var(--muted)', lineHeight: 1.6 }}>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="section-padding bg-forest-gradient">
+        <div className="container" style={{ textAlign: 'center' }}>
+          <p className="section-tag fade-up">Ready to Plan?</p>
+          <h2 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif", color: 'var(--cream)' }}>Send a Stay or Event Enquiry</h2>
+          <p className="section-desc fade-up" style={{ color: 'hsl(40 33% 97% / 0.8)', maxWidth: '650px' }}>
+            Share your preferred dates and requirements. Our team will contact you to confirm availability and help you plan your visit.
+          </p>
+          <div className="hero-btns fade-up" style={{ marginTop: '1.25rem' }}>
+            <button onClick={() => openBooking()} className="primary-btn btn-hover" style={{ border: 'none', cursor: 'pointer' }}>Check Availability</button>
+            <Link to="/bookevent" className="outline-btn btn-hover" style={{ borderColor: 'hsl(40 33% 97% / 0.35)', color: 'var(--cream)' }}>Plan an Event</Link>
+          </div>
+        </div>
+      </section>
+
+      <BookingModal isOpen={bookingModalOpen} onClose={() => setBookingModalOpen(false)} selectedRoom={selectedRoom} />
     </main>
   );
 }

@@ -1,27 +1,27 @@
-import React, { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Lightbox from '../components/Lightbox';
+
+const images = [
+  { src: 'resort3.jpeg', alt: 'Ajara Nisarga Resort exterior view', category: 'Resort' },
+  { src: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=1200&q=80', alt: 'Cozy cottage interior and sit-out inspiration', category: 'Cottages' },
+  { src: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&q=80', alt: 'Evening campfire ambience at a nature stay', category: 'Activities' },
+  { src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80', alt: 'Misty greenery and natural surroundings', category: 'Nature' },
+  { src: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&q=80', alt: 'Swimming pool relaxation area', category: 'Swimming Pool' },
+  { src: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80', alt: 'Home-style meal presentation', category: 'Food' },
+  { src: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1200&q=80', alt: 'Comfortable room and stay setting', category: 'Cottages' },
+  { src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80', alt: 'Outdoor activity and scenic landscape', category: 'Activities' }
+];
+
+const categories = ['All', 'Resort', 'Cottages', 'Nature', 'Swimming Pool', 'Activities', 'Food'];
 
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const images = [
-    { src: 'resort3.jpeg', alt: 'Ajara Nisarga Resort panoramic view', category: 'Resort' },
-    { src: 'https://images.unsplash.com/photo-1482938289607-e9573fc25ebb?w=800&q=80', alt: 'Ajara monsoon waterfalls', category: 'Nature' },
-    { src: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=800&q=80', alt: 'Forest cottage sit-out', category: 'Rooms' },
-    { src: 'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=800&q=80', alt: 'Mountain trek & trail', category: 'Activities' },
-    { src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80', alt: 'Birdwatching in misty morning', category: 'Nature' },
-    { src: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&q=80', alt: 'Glamping tent stay', category: 'Rooms' },
-    { src: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=80', alt: 'Treehouse in lush greenery', category: 'Rooms' },
-    { src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80', alt: 'Hill fort landscape near Ajara', category: 'Nature' }
-  ];
-
-  const categories = ['All', 'Resort', 'Rooms', 'Nature', 'Activities'];
-
-  const filteredImages = activeCategory === 'All' 
-    ? images 
-    : images.filter(img => img.category === activeCategory);
+  const filteredImages = useMemo(() => (
+    activeCategory === 'All' ? images : images.filter((img) => img.category === activeCategory)
+  ), [activeCategory]);
 
   const openLightbox = (index) => {
     setCurrentIndex(index);
@@ -38,25 +38,23 @@ export default function Gallery() {
 
   return (
     <main style={{ paddingTop: '80px' }}>
-      {/* ===== GALLERY ===== */}
       <section id="gallery" className="section-padding" style={{ background: 'var(--cream)' }}>
         <div className="container" style={{ textAlign: 'center' }}>
           <p className="section-tag fade-up">Snapshots of Serenity</p>
-          <h2 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>
-            Ajara Nisarga Gallery
-          </h2>
-          <p className="section-desc fade-up" style={{ marginBottom: '2rem' }}>
-            A glimpse into the natural beauty, cozy rooms, and quiet moments that await you.
+          <h1 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>
+            Ajara Nisarga Resort Gallery
+          </h1>
+          <p className="section-desc fade-up" style={{ marginBottom: '1.5rem', maxWidth: '720px' }}>
+            Explore glimpses of the resort, cottages, nature, activities, and experiences. Some images are representative visuals used to illustrate amenities and atmosphere; please contact us for current on-site photos and availability.
           </p>
 
-          {/* Filter Tabs */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '2.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '2rem' }} role="tablist" aria-label="Gallery categories">
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setActiveCategory(cat)}
+                onClick={() => { setActiveCategory(cat); setCurrentIndex(0); }}
                 style={{
-                  padding: '8px 22px',
+                  padding: '8px 18px',
                   borderRadius: '50px',
                   border: '1px solid var(--forest)',
                   background: activeCategory === cat ? 'var(--forest)' : 'transparent',
@@ -66,20 +64,20 @@ export default function Gallery() {
                   cursor: 'pointer',
                   transition: 'all 0.3s ease'
                 }}
+                aria-pressed={activeCategory === cat}
               >
                 {cat}
               </button>
             ))}
           </div>
-          
-          {/* Gallery Grid */}
+
           <div className="gallery-grid fade-up">
             {filteredImages.map((img, index) => (
-              <button 
-                key={index} 
-                className="gallery-item" 
+              <button
+                key={`${img.src}-${index}`}
+                className="gallery-item"
                 onClick={() => openLightbox(index)}
-                aria-label={`View full image: ${img.alt}`}
+                aria-label={`View image: ${img.alt}`}
                 style={{ border: 'none', background: 'none', padding: 0, width: '100%', display: 'block' }}
               >
                 <img src={img.src} alt={img.alt} loading="lazy" />
@@ -89,11 +87,10 @@ export default function Gallery() {
         </div>
       </section>
 
-      {/* ===== ACCESSIBLE LIGHTBOX ===== */}
       <Lightbox
         isOpen={lightboxOpen}
         images={filteredImages}
-        currentIndex={currentIndex}
+        currentIndex={Math.min(currentIndex, Math.max(filteredImages.length - 1, 0))}
         onClose={() => setLightboxOpen(false)}
         onPrev={handlePrev}
         onNext={handleNext}

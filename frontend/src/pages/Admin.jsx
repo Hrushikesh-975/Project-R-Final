@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  getStayBookings, 
-  getEventBookings, 
-  updateStayBookingStatus, 
+import {
+  getStayBookings,
+  getEventBookings,
+  updateStayBookingStatus,
   updateEventBookingStatus,
   isAdminAuthenticated,
-  adminLogout 
+  adminLogout
 } from '../services/api';
 
 export default function Admin() {
@@ -20,16 +20,7 @@ export default function Admin() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  useEffect(() => {
-    if (!isAdminAuthenticated()) {
-      navigate('/admin/login');
-      return;
-    }
-
-    fetchData();
-  }, [navigate]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setError('');
 
@@ -49,14 +40,27 @@ export default function Admin() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
 
-  const handleLogout = () => {
-    adminLogout();
+  useEffect(() => {
+    if (!isAdminAuthenticated()) {
+      navigate('/admin/login');
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchData();
+  }, [navigate, fetchData]);
+
+  const handleLogout = async () => {
+    await adminLogout();
     navigate('/admin/login');
   };
 
   const handleStatusChange = async (type, id, newStatus) => {
+    if (newStatus === 'cancelled') {
+      const ok = window.confirm('Are you sure you want to mark this booking as cancelled?');
+      if (!ok) return;
+    }
     try {
       if (type === 'stay') {
         await updateStayBookingStatus(id, newStatus);
@@ -131,15 +135,33 @@ export default function Admin() {
               Ajara Nisarga Resort Admin
             </h1>
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button 
-              onClick={fetchData} 
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              onClick={fetchData}
               style={{ background: '#fff', border: '1px solid #ccc', padding: '8px 16px', borderRadius: '10px', fontWeight: 600, cursor: 'pointer' }}
             >
-              🔄 Refresh
+              Refresh
             </button>
-            <button 
-              onClick={handleLogout} 
+            <button
+              onClick={() => {
+                const list = activeTab === 'stay' ? filteredStay : filteredEvent;
+                if (!list.length) return alert('No records to export.');
+                const headers = Object.keys(list[0]);
+                const csv = [headers.join(',')].concat(list.map(row => headers.map(h => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${activeTab}-bookings.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              style={{ background: '#fff', border: '1px solid #ccc', padding: '8px 16px', borderRadius: '10px', fontWeight: 600, cursor: 'pointer' }}
+            >
+              Export CSV
+            </button>
+            <button
+              onClick={handleLogout}
               style={{ background: '#c62828', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '10px', fontWeight: 600, cursor: 'pointer' }}
             >
               Sign Out

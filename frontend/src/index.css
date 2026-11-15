@@ -84,6 +84,45 @@
     .btn-hover:hover { transform: scale(1.05); }
     .btn-hover:active { transform: scale(0.95); }
 
+    /* ===== BUTTONS ===== */
+    .primary-btn,
+    .outline-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .primary-btn {
+      background: var(--forest);
+      color: #fff;
+      border: 1px solid var(--forest);
+    }
+
+    .primary-btn:hover {
+      background: var(--forest-light);
+      border-color: var(--forest-light);
+    }
+
+    .outline-btn {
+      background: transparent;
+      color: var(--forest);
+      border: 1px solid var(--forest);
+    }
+
+    .outline-btn:hover {
+      background: hsl(130 52% 35% / 0.08);
+      color: var(--forest-dark);
+      border-color: var(--forest);
+    }
+
     @keyframes bounce-down {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(8px); }
@@ -126,7 +165,7 @@
       transition: background 0.3s, transform 0.2s;
     }
     .navbar .book-btn:hover { background: var(--forest-light); transform: scale(1.05); }
-    .mobile-toggle { display: none; background: none; color: var(--cream); font-size: 1.5rem; padding: 0.5rem; }
+    .mobile-toggle { display: none; background: none; color: var(--cream); font-size: 1.5rem; padding: 0.5rem; position: relative; z-index: 1001; }
     .mobile-menu {
       display: none; flex-direction: column; align-items: center; gap: 1.25rem; padding: 2rem 0;
       background: hsl(150 45% 10% / 0.95); backdrop-filter: blur(16px);
@@ -163,20 +202,28 @@
     }
     .hero h1 .subtitle {
       display: block; font-style: italic; font-weight: 500;
-      font-size: clamp(1.8rem, 6vw, 4rem);
+      font-size: clamp(1.05rem, 2.2vw, 1.65rem);
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      margin-top: 0.25rem;
     }
     .hero-desc { color: hsl(40 33% 97% / 0.8); font-size: clamp(0.875rem, 2vw, 1.125rem); max-width: 28rem; margin: 0 auto 2rem; }
     .hero-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
     .hero-btns .primary-btn {
-      background: var(--forest); color: #fff; padding: 0.75rem 2rem; border-radius: 0.5rem;
-      font-weight: 600; font-size: 0.875rem; letter-spacing: 0.05em;
+      padding-left: 2rem;
+      padding-right: 2rem;
     }
-    .hero-btns .primary-btn:hover { background: var(--forest-light); }
     .hero-btns .outline-btn {
-      border: 1px solid hsl(40 33% 97% / 0.3); color: var(--cream); padding: 0.75rem 2rem;
-      border-radius: 0.5rem; font-size: 0.875rem; letter-spacing: 0.05em; transition: all 0.3s;
+      border-color: hsl(40 33% 97% / 0.35);
+      color: var(--cream);
+      padding-left: 2rem;
+      padding-right: 2rem;
     }
-    .hero-btns .outline-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-btns .outline-btn:hover {
+      background: hsl(38 60% 50% / 0.08);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
     .scroll-indicator {
       position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
       display: flex; flex-direction: column; align-items: center;
@@ -1034,4 +1081,195 @@
 }
 .admin-dashboard tr:hover {
     background-color: #f9f9f9;
+}
+
+/* ============================================================
+   MOBILE-FIRST RESPONSIVE REFINEMENTS
+   (Keeps existing structure & theme; improves phones/tablets)
+   ============================================================ */
+
+/* Global safety: no horizontal scroll */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, video, iframe { max-width: 100%; }
+iframe { display: block; }
+
+/* Home gallery preview */
+.home-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+.home-gallery-grid a,
+.home-gallery-grid .home-gallery-item {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 4 / 3;
+}
+.home-gallery-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+.home-gallery-grid .home-gallery-item:hover img { transform: scale(1.05); }
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .section-padding { padding: 4rem 0; }
+  .about-flex-container { gap: 2rem; }
+  .contact-grid { gap: 1.75rem; }
+}
+
+/* Phones */
+@media (max-width: 767px) {
+  .container { padding: 0 1rem; }
+  .section-padding { padding: 3rem 0; }
+  .section-title { font-size: clamp(1.65rem, 7.2vw, 2.2rem); line-height: 1.2; }
+  .section-desc { font-size: 0.92rem; line-height: 1.6; }
+  .section-tag { font-size: 0.7rem; }
+
+  /* Stack card grids on phones */
+  .card-grid.cols-2,
+  .card-grid.cols-3,
+  .card-grid.cols-4 { grid-template-columns: 1fr; gap: 1rem; }
+  .responsive-why-grid { grid-template-columns: 1fr !important; }
+
+  /* Hero */
+  .hero {
+    height: auto;
+    min-height: 92vh;
+    min-height: 92svh;
+    padding: 6.5rem 0 3rem;
+  }
+  .hero h1 { font-size: clamp(2.2rem, 11vw, 3.1rem); }
+  .hero h1 .subtitle { font-size: clamp(1.05rem, 5vw, 1.35rem); letter-spacing: 0.08em; }
+  .hero-desc { font-size: 0.95rem; max-width: 22rem; }
+  .hero-btns { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; margin: 0 auto; }
+  .hero-btns .primary-btn,
+  .hero-btns .outline-btn { width: 100%; text-align: center; justify-content: center; display: inline-flex; }
+  .scroll-indicator { display: none; }
+
+  /* Navbar + mobile menu */
+  .navbar { padding: 0.65rem 0; }
+  .navbar .logo-text { font-size: 1.05rem; }
+  .navbar .mobile-toggle { line-height: 1; }
+  .mobile-menu { gap: 1.1rem; padding: 5rem 1.25rem 2rem; justify-content: flex-start; }
+  .mobile-menu a { font-size: 1.05rem; }
+  .mobile-menu .book-btn { width: 100% !important; padding: 12px !important; }
+
+  /* Buttons touch-friendly */
+  .primary-btn, .outline-btn, .btn-pill-enquire, .book-btn, .submit-btn, .submit-btn-event {
+    min-height: 44px;
+  }
+  .btn-pill-enquire { padding: 10px 18px; }
+
+  /* Forms: avoid iOS auto-zoom (needs >=16px) */
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea,
+  .input-group input,
+  .input-group select,
+  .input-group textarea { font-size: 16px !important; }
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea { padding: 12px 14px; }
+  .contact-form { padding: 1.25rem !important; }
+  .contact-form .row { grid-template-columns: 1fr !important; }
+
+  /* Reduce excess top space under the fixed navbar on inner pages */
+  main[style*="padding-top"] { padding-top: 64px !important; }
+  #stay.section { padding: 1.25rem 0 2.5rem !important; }
+  .stories-container { padding: 1.5rem 0 2.5rem !important; }
+
+  /* Cards & content */
+  .room-card, .exp-card { border-radius: 18px; }
+  .exp-card .img-wrap { height: 210px !important; }
+  .room-body, .exp-card .content { padding: 1.1rem; }
+  .room-card-footer { flex-wrap: wrap; gap: 0.6rem; }
+  .testimonial-card { padding: 1.1rem; }
+  .icon-card { padding: 1.1rem; }
+
+  /* Gallery */
+  .gallery-grid { columns: 2; gap: 0.5rem; }
+  .gallery-item { margin-bottom: 0.5rem; border-radius: 10px; }
+  .lightbox { padding: 0.5rem; }
+  .lightbox img { border-radius: 10px; max-height: 80vh; }
+  .lightbox .close-btn { top: 0.5rem; right: 0.75rem; }
+
+  /* Home gallery */
+  .home-gallery-grid { gap: 0.5rem; }
+  .home-gallery-grid a, .home-gallery-grid .home-gallery-item { border-radius: 12px; }
+
+  /* Contact & map */
+  .contact-grid { grid-template-columns: 1fr !important; gap: 1.5rem !important; }
+  .contact-info-item { padding: 0.75rem; }
+  .map-wrap, .map-wrap iframe { min-height: 250px !important; }
+
+  /* About video / split sections */
+  .about-flex-container { gap: 1.5rem; }
+  .video-container-styled { border-radius: 20px; }
+
+  /* Sightseeing */
+  .sight-item { padding: 14px !important; border-radius: 18px !important; }
+  .sight-item img { height: 200px !important; }
+
+  /* Event card */
+  .glass-booking-card { padding: 1.25rem !important; border-radius: 20px !important; }
+  .event-header { margin-bottom: 1.5rem; }
+  .event-header h1 { font-size: 1.6rem !important; }
+
+  /* Footer */
+  .footer { padding: 2rem 0 5rem; text-align: center; }
+  .footer .links { gap: 0.5rem 0.9rem; }
+  .footer .copy { font-size: 0.7rem; padding: 0 1rem; }
+
+  /* Floating WhatsApp above bottom nav */
+  .whatsapp-float { bottom: 4.6rem; right: 0.9rem; width: 3.1rem; height: 3.1rem; }
+
+  /* Booking modal: bottom sheet feel */
+  .booking-modal-overlay {
+    padding: 0.75rem !important;
+    align-items: flex-end !important;
+  }
+  .booking-modal-content {
+    max-height: 92vh !important;
+    border-radius: 20px 20px 0 0 !important;
+    width: 100% !important;
+  }
+
+  /* Admin dashboard */
+  .admin-dashboard { padding: 90px 0.75rem 2rem !important; }
+  .admin-dashboard h1 { font-size: 1.5rem !important; }
+  .admin-dashboard .card { padding: 12px !important; border-radius: 12px !important; }
+  .admin-dashboard table { min-width: 680px; }
+  .admin-dashboard th, .admin-dashboard td { padding: 0.55rem; font-size: 0.78rem; }
+  .admin-dashboard .card { overflow-x: auto; }
+}
+
+/* Very small phones */
+/* Mobile menu: allow scrolling on short screens + safe viewport height */
+@media (max-width: 768px) {
+  .mobile-menu {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Safe-area support for iPhone home indicator */
+@media (max-width: 767px) {
+  body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
+  .mobile-bottom-nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .hero h1 { font-size: 2rem; }
+  .hero h1 .subtitle { font-size: 1rem; }
+  .section-title { font-size: 1.5rem; }
+  .gallery-grid { columns: 1; }
+  .home-gallery-grid { grid-template-columns: 1fr; }
 }

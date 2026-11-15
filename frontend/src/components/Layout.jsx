@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import RouteAnimations from './RouteAnimations';
 import { resortInfo } from '../data/resortInfo';
@@ -31,8 +31,9 @@ export default function Layout({ children }) {
     };
   }, [mobileMenuOpen]);
 
-  // Close mobile menu on route change
+  // Close mobile menu and scroll to top on route change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMobileMenuOpen(false);
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -159,12 +160,9 @@ export default function Layout({ children }) {
         <Link to="/stay"><span className="emoji">🏡</span><span className="label">Stay</span></Link>
         <Link to="/gallery"><span className="emoji">📷</span><span className="label">Gallery</span></Link>
         <Link to="/review"><span className="emoji">⭐</span><span className="label">Review</span></Link>
-        <button 
-          onClick={() => setIsBookingModalOpen(true)}
-          style={{ background: 'none', border: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer' }}
-        >
+        <Link to="/contact" aria-label="Book a stay — go to the contact section">
           <span className="emoji">📞</span><span className="label" style={{ color: 'var(--gold)', fontWeight: 700 }}>Book</span>
-        </button>
+        </Link>
       </nav>
 
       {/* Global Quick Booking Modal */}

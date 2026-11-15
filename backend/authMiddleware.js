@@ -1,42 +1,82 @@
-const activeTokens = new Set();
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 
-const DEFAULT_ADMIN_USER = process.env.ADMIN_USERNAME || 'admin';
-const DEFAULT_ADMIN_PASS = process.env.ADMIN_PASSWORD || 'nisarga2026';
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
+const activeTokens = new Map(); // token -> { createdAt, username }
 
-/**
- * Validates admin credentials and generates a token
- */
-function authenticateAdmin(username, password) {
-  if (username === DEFAULT_ADMIN_USER && password === DEFAULT_ADMIN_PASS) {
-    const token = 'ANR_ADMIN_SES_' + Math.random().toString(36).substring(2) + Date.now().toString(36);
-    activeTokens.add(token);
-    return token;
-  }
-  return null;
+function getAdminUsername() {
+  return process.env.ADMIN_USERNAME || 'admin';
 }
 
-/**
- * Middleware protecting admin routes
- */
-function requireAdminAuth(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : req.headers['x-admin-token'];
+async function verifyPassword(password) {
+  const hash = process.env.ADMIN_PASSWORD_HASH;
+  if (hash) {
+    try {
+      return await bcrypt.compare(password, hash);
+    } catch {
+      return false;
+    }
+  }
 
-  if (!token || !activeTokens.has(token)) {
+  // Development fallback only
+  if (process.env.NODE_ENV === 'production') {
+    return false;
+  }
+  const plain = process.env.ADMIN_PASSWORD || 'change-me-in-development';
+  return password === plain;
+}
+
+function cleanupExpiredTokens() {
+  const now = Date.now();
+  for (const [token, meta] of activeTokens.entries()) {
+    if (now - meta.createdAt > SESSION_TTL_MS) {
+      activeTokens.delete(token);
+    }
+  }
+}
+
+async function authenticateAdmin(username, password) {
+  if (!username || !password) return null;
+  if (username !== getAdminUsername()) return null;
+
+  const ok = await verifyPassword(password);
+  if (!ok) return null;
+
+  cleanupExpiredTokens();
+  const token = crypto.randomBytes(32).toString('hex');
+  activeTokens.set(token, { createdAt: Date.now(), username });
+  return token;
+}
+
+function requireAdminAuth(req, res, next) {
+  cleanupExpiredTokens();
+  const authHeader = req.headers['authorization'] || '';
+  const token = authHeader.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : (req.headers['x-admin-token'] || '');
+
+  const meta = token ? activeTokens.get(token) : null;
+  if (!meta) {
     return res.status(401).json({
       success: false,
       error: 'Unauthorized access. Admin authentication required.'
     });
   }
 
+  if (Date.now() - meta.createdAt > SESSION_TTL_MS) {
+    activeTokens.delete(token);
+    return res.status(401).json({
+      success: false,
+      error: 'Session expired. Please sign in again.'
+    });
+  }
+
+  req.admin = { username: meta.username };
   next();
 }
 
-/**
- * Revokes a session token
- */
 function logoutToken(token) {
-  activeTokens.delete(token);
+  if (token) activeTokens.delete(token);
 }
 
 module.exports = {
