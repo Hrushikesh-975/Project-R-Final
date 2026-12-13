@@ -26,7 +26,8 @@ jobs:
       - name: npm install, build, and test
         working-directory: backend
         run: |
-          npm install --omit=dev
+          rm -rf node_modules
+          npm ci --omit=dev || npm install --omit=dev
           npm run build --if-present
           npm run test --if-present
 
