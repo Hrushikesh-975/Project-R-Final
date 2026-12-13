@@ -382,22 +382,9 @@ app.patch('/api/event-bookings/:id/status', requireAdminAuth, (req, res) => {
   );
 });
 
-<<<<<<< HEAD
 // 404 for API routes
 app.use('/api/*', (req, res) => {
   res.status(404).json({ success: false, error: 'API route not found' });
-=======
-// Centralized 404 handler for unknown API routes
-// Centralized 404 handler for unknown API routes
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api/')) {
-    return res.status(404).json({
-      success: false,
-      error: 'API route not found'
-    });
-  }
-  next();
->>>>>>> a228f571dfcea0bf75d89e6ea2d780358138a9f7
 });
 
 // Centralized error handler
@@ -409,16 +396,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, error: 'An unexpected server error occurred.' });
 });
 
-<<<<<<< HEAD
 const server = app.listen(PORT, () => {
   console.log(`Ajara Nisarga Resort backend running on port ${PORT} (${NODE_ENV})`);
   if (NODE_ENV === 'production' && !process.env.ADMIN_PASSWORD_HASH) {
     console.warn('WARNING: ADMIN_PASSWORD_HASH is not set. Admin login will be unavailable in production.');
   }
-=======
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Ajara Nisarga Resort Backend running on port ${PORT}`);
->>>>>>> a228f571dfcea0bf75d89e6ea2d780358138a9f7
 });
 
 server.on('error', (err) => {
