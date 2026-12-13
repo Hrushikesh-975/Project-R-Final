@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 
@@ -18,50 +17,6 @@ async function verifyPassword(password) {
       return false;
     }
   }
-=======
-
-const crypto = require('crypto');
-
-const activeTokens = new Set();
-
-// Admin credentials must be configured in Azure environment variables
-const ADMIN_USER = process.env.ADMIN_USERNAME;
-const ADMIN_PASS = process.env.ADMIN_PASSWORD;
-
-/**
- * Validates admin credentials and generates a secure token
- */
-function authenticateAdmin(username, password) {
-  // Ensure environment variables are configured
-  if (!ADMIN_USER || !ADMIN_PASS) {
-    console.error('Admin credentials are not configured.');
-    return null;
-  }
-
-  // Validate credentials
-  if (username === ADMIN_USER && password === ADMIN_PASS) {
-    // Generate a cryptographically secure random token
-    const token = crypto.randomBytes(32).toString('hex');
-
-    activeTokens.add(token);
-
-    return token;
-  }
-
-  return null;
-}
-
-/**
- * Middleware protecting admin routes
- */
-function requireAdminAuth(req, res, next) {
-  const authHeader = req.headers['authorization'];
-
-  const token =
-    authHeader && authHeader.startsWith('Bearer ')
-      ? authHeader.split(' ')[1]
-      : req.headers['x-admin-token'];
->>>>>>> a228f571dfcea0bf75d89e6ea2d780358138a9f7
 
   // Development fallback only
   if (process.env.NODE_ENV === 'production') {
@@ -120,12 +75,9 @@ function requireAdminAuth(req, res, next) {
   next();
 }
 
-<<<<<<< HEAD
-=======
 /**
  * Revokes an admin session token
  */
->>>>>>> a228f571dfcea0bf75d89e6ea2d780358138a9f7
 function logoutToken(token) {
   if (token) activeTokens.delete(token);
 }
