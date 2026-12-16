@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import Lightbox from '../components/Lightbox';
 
 const images = [
-  { src: 'resort3.jpeg', alt: 'Ajara Nisarga Resort exterior view', category: 'Resort' },
+  { src: '/resort3.jpeg', alt: 'Ajara Nisarga Resort swimming pool and veranda', category: 'Resort' },
+  { src: '/resort-cottage-courtyard.jpeg', alt: 'Red laterite cottage veranda under green tree canopy at Ajara Nisarga Resort', category: 'Cottages' },
+  { src: '/resort-garden-pathway.jpeg', alt: 'Landscaped garden pathway leading to cottages at Ajara Nisarga Resort', category: 'Nature' },
+  { src: '/resort-entrance.jpeg', alt: 'Palm-lined entrance gate of Ajara Nisarga Resort', category: 'Resort' },
   { src: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=1200&q=80', alt: 'Cozy cottage interior and sit-out inspiration', category: 'Cottages' },
   { src: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&q=80', alt: 'Evening campfire ambience at a nature stay', category: 'Activities' },
   { src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80', alt: 'Misty greenery and natural surroundings', category: 'Nature' },

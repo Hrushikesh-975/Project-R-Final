@@ -10,6 +10,33 @@ const highlights = [
   { icon: '🤝', title: 'Direct Support', desc: 'Quick help over phone or WhatsApp for enquiries and planning.' }
 ];
 
+const resortPhotos = [
+  {
+    src: '/resort-entrance.jpeg',
+    alt: 'Palm-lined entrance gate of Ajara Nisarga Resort',
+    title: 'Welcome Gate',
+    caption: 'Palm-lined approach and resort entrance'
+  },
+  {
+    src: '/resort-cottage-courtyard.jpeg',
+    alt: 'Red laterite cottage veranda under green tree canopy at Ajara Nisarga Resort',
+    title: 'Shaded Cottage Veranda',
+    caption: 'Cool stone courtyard under lush trees'
+  },
+  {
+    src: '/resort-garden-pathway.jpeg',
+    alt: 'Garden pathway leading to cottages at Ajara Nisarga Resort',
+    title: 'Garden Walkways',
+    caption: 'Green landscaped paths to your stay'
+  },
+  {
+    src: '/resort3.jpeg',
+    alt: 'Swimming pool and sit-out veranda at Ajara Nisarga Resort',
+    title: 'Poolside & Sit-Out',
+    caption: 'Refreshing pool surrounded by greenery'
+  }
+];
+
 const faqs = [
   { q: 'How do I book a stay?', a: 'Use the “Check Availability” button or the contact page to submit an enquiry. Our team will confirm availability and details with you directly.' },
   { q: 'Is the booking instantly confirmed online?', a: 'No. All submissions are enquiries. Availability and final confirmation are provided by the resort team.' },
@@ -74,7 +101,7 @@ export default function Home() {
           <div className="about-flex-container">
             <div className="fade-up" style={{ flex: '1 1 340px', width: '100%', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}>
               <img
-                src="resort3.jpeg"
+                src="/resort3.jpeg"
                 alt="View of Ajara Nisarga Resort property"
                 loading="lazy"
                 style={{ width: '100%', height: '100%', minHeight: '300px', objectFit: 'cover' }}
@@ -131,6 +158,38 @@ export default function Home() {
         </div>
       </section>
 
+      {/* RESORT GLIMPSES */}
+      <section className="section-padding bg-section-fade">
+        <div className="container">
+          <SectionHeading
+            tag="Around the Property"
+            title="Glimpses of Ajara Nisarga Resort"
+            desc="Take a look at our entrance, shaded laterite cottages, garden walkways, and poolside area."
+          />
+          <div className="card-grid cols-4 fade-up">
+            {resortPhotos.map((photo) => (
+              <Link key={photo.src} to="/gallery" className="exp-card" style={{ display: 'block' }}>
+                <div className="img-wrap">
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    style={{ objectPosition: 'center top' }}
+                  />
+                </div>
+                <div className="content">
+                  <h3 style={{ color: 'var(--forest)', marginBottom: '0.25rem' }}>{photo.title}</h3>
+                  <p style={{ fontSize: '0.8rem' }}>{photo.caption}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+            <Link to="/gallery" className="outline-btn btn-hover">View Full Gallery →</Link>
+          </div>
+        </div>
+      </section>
+
       {/* LOCATION & CONTACT */}
       <section id="location" className="section-padding" style={{ background: 'var(--cream)' }}>
         <div className="container">
@@ -156,9 +215,14 @@ export default function Home() {
                   <h3 style={{ color: 'var(--forest)' }}>Contact</h3>
                   <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
                     Phone/WhatsApp: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
+                    {' / '}
+                    <a href={`tel:${resortInfo.secondaryPhoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.secondaryPhone}</a>
                   </p>
                   <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
                     Email: <a href={`mailto:${resortInfo.email}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.email}</a>
+                  </p>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
+                    Instagram: <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.instagramHandle}</a>
                   </p>
                 </div>
               </div>

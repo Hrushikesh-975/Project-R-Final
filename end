@@ -1,0 +1,468 @@
+warning: in the working copy of 'frontend/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/Layout.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/data/resortInfo.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/data/roomsData.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/About.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/Contact.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/Gallery.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/Home.jsx', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/frontend/index.html b/frontend/index.html[m
+[1mindex efcf8d0..b5a00e8 100644[m
+[1m--- a/frontend/index.html[m
+[1m+++ b/frontend/index.html[m
+[36m@@ -38,8 +38,11 @@[m
+       "name": "Ajara Nisarga Resort",[m
+       "url": "https://ajaranisarga.com/",[m
+       "image": "https://content3.jdmagicbox.com/v2/comp/kolhapur/a8/0231px231.x231.240506014916.f1a8/catalogue/ajara-nisarge-resort-pethewadi-kolhapur-home-stay-ER7B5Bd59a.jpg",[m
+[31m-      "telephone": "+91-9923862323",[m
+[31m-      "email": "hello@ajaranisarga.com",[m
+[32m+[m[32m      "telephone": "+91-99238-62323",[m
+[32m+[m[32m      "email": "ajaranisargresort@gmail.com",[m
+[32m+[m[32m      "sameAs": [[m
+[32m+[m[32m        "https://www.instagram.com/ajaranisargresort/"[m
+[32m+[m[32m      ],[m
+       "description": "Nature resort near Parewadi and Pethewadi, Ajara, Kolhapur offering cottage stays, activities, and event enquiries.",[m
+       "address": {[m
+         "@type": "PostalAddress",[m
+[1mdiff --git a/frontend/src/components/Layout.jsx b/frontend/src/components/Layout.jsx[m
+[1mindex 8643210..aded562 100644[m
+[1m--- a/frontend/src/components/Layout.jsx[m
+[1m+++ b/frontend/src/components/Layout.jsx[m
+[36m@@ -132,6 +132,7 @@[m [mexport default function Layout({ children }) {[m
+             <Link to="/review">Reviews</Link>[m
+             <Link to="/natureimpact">Nature Impact</Link>[m
+             <Link to="/contact">Contact</Link>[m
+[32m+[m[32m            <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ({resortInfo.instagramHandle})</a>[m
+             <Link to="/admin" style={{ opacity: 0.6 }}>Admin Login</Link>[m
+           </div>[m
+ [m
+[1mdiff --git a/frontend/src/data/resortInfo.js b/frontend/src/data/resortInfo.js[m
+[1mindex c1fda76..db01b95 100644[m
+[1m--- a/frontend/src/data/resortInfo.js[m
+[1m+++ b/frontend/src/data/resortInfo.js[m
+[36m@@ -3,10 +3,14 @@[m [mexport const resortInfo = {[m
+   shortName: "Ajara Nisarga",[m
+   tagline: "We Love Nature",[m
+   subTagline: "Experience Nature Like Never Before. Discover serenity in the heart of Ajara.",[m
+[31m-  phone: "+91 9923862323",[m
+[31m-  phoneRaw: "9923862323",[m
+[32m+[m[32m  phone: "+91 99238 62323",[m
+[32m+[m[32m  phoneRaw: "+919923862323",[m
+[32m+[m[32m  secondaryPhone: "+91 94036 05276",[m
+[32m+[m[32m  secondaryPhoneRaw: "+919403605276",[m
+   whatsappNumber: "919923862323",[m
+[31m-  email: "hello@ajaranisarga.com",[m
+[32m+[m[32m  email: "ajaranisargresort@gmail.com",[m
+[32m+[m[32m  instagramHandle: "@ajaranisargresort",[m
+[32m+[m[32m  instagramUrl: "https://www.instagram.com/ajaranisargresort/",[m
+   address: "Near Parewadi & Pethewadi, Ajara, Kolhapur District, Maharashtra 416505",[m
+   locationShort: "Ajara, Kolhapur, Maharashtra",[m
+   checkIn: "11:00 AM",[m
+[1mdiff --git a/frontend/src/data/roomsData.js b/frontend/src/data/roomsData.js[m
+[1mindex bde9565..761763b 100644[m
+[1m--- a/frontend/src/data/roomsData.js[m
+[1m+++ b/frontend/src/data/roomsData.js[m
+[36m@@ -8,7 +8,7 @@[m [mexport const roomsData = [[m
+     priceUnit: '/ night',[m
+     capacity: '2 Guests',[m
+     maxGuests: 2,[m
+[31m-    image: 'https://images.pexels.com/photos/210604/pexels-photo-210604.jpeg?auto=compress&cs=tinysrgb&w=1200',[m
+[32m+[m[32m    image: '/resort-garden-pathway.jpeg',[m
+     description: 'Cozy and tranquil cottage surrounded by lush garden greenery. Enjoy quiet morning tea from your private sit-out balcony.',[m
+     amenities: [[m
+       'King Size Bed',[m
+[36m@@ -28,7 +28,7 @@[m [mexport const roomsData = [[m
+     priceUnit: '/ night',[m
+     capacity: '3-4 Guests',[m
+     maxGuests: 4,[m
+[31m-    image: 'https://images.pexels.com/photos/1571459/pexels-photo-1571459.jpeg?auto=compress&cs=tinysrgb&w=1200',[m
+[32m+[m[32m    image: '/resort-cottage-courtyard.jpeg',[m
+     description: 'Spacious cottage designed for family comfort. Features ample seating, nature views, and modern amenities in a natural setting.',[m
+     amenities: [[m
+       '2 Double Beds',[m
+[1mdiff --git a/frontend/src/pages/About.jsx b/frontend/src/pages/About.jsx[m
+[1mindex 5a36aa7..02b6cef 100644[m
+[1m--- a/frontend/src/pages/About.jsx[m
+[1m+++ b/frontend/src/pages/About.jsx[m
+[36m@@ -52,10 +52,10 @@[m [mexport default function About() {[m
+                   muted [m
+                   loop [m
+                   playsInline [m
+[31m-                  poster="https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=600&q=80"[m
+[32m+[m[32m                  poster="/resort-cottage-courtyard.jpeg"[m
+                   style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}[m
+                 >[m
+[31m-                  <source src="resort2.mp4" type="video/mp4" />[m
+[32m+[m[32m                  <source src="/resort2.mp4" type="video/mp4" />[m
+                   Your browser does not support HTML video.[m
+                 </video>[m
+               </div>[m
+[1mdiff --git a/frontend/src/pages/Contact.jsx b/frontend/src/pages/Contact.jsx[m
+[1mindex f7ceccb..039117f 100644[m
+[1m--- a/frontend/src/pages/Contact.jsx[m
+[1m+++ b/frontend/src/pages/Contact.jsx[m
+[36m@@ -63,9 +63,11 @@[m [mexport default function Contact() {[m
+               <div className="contact-info-item" style={{ display: 'flex', gap: '15px', alignItems: 'flex-start', background: '#fff', padding: '18px', borderRadius: '20px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>[m
+                 <div className="ci-icon" aria-hidden="true">📞</div>[m
+                 <div>[m
+[31m-                  <h3 style={{ margin: 0, color: 'var(--forest)', fontSize: '1rem' }}>Phone, WhatsApp &amp; Email</h3>[m
+[32m+[m[32m                  <h3 style={{ margin: 0, color: 'var(--forest)', fontSize: '1rem' }}>Phone, WhatsApp, Email &amp; Instagram</h3>[m
+                   <p style={{ margin: '6px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>[m
+                     Phone: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>[m
+[32m+[m[32m                    {' / '}[m
+[32m+[m[32m                    <a href={`tel:${resortInfo.secondaryPhoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.secondaryPhone}</a>[m
+                   </p>[m
+                   <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>[m
+                     WhatsApp: <a href={`https://wa.me/${resortInfo.whatsappNumber}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>[m
+[36m@@ -73,6 +75,9 @@[m [mexport default function Contact() {[m
+                   <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>[m
+                     Email: <a href={`mailto:${resortInfo.email}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.email}</a>[m
+                   </p>[m
+[32m+[m[32m                  <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>[m
+[32m+[m[32m                    Instagram: <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.instagramHandle}</a>[m
+[32m+[m[32m                  </p>[m
+                 </div>[m
+               </div>[m
+ [m
+[1mdiff --git a/frontend/src/pages/Gallery.jsx b/frontend/src/pages/Gallery.jsx[m
+[1mindex e0b2e7d..a7824f6 100644[m
+[1m--- a/frontend/src/pages/Gallery.jsx[m
+[1m+++ b/frontend/src/pages/Gallery.jsx[m
+[36m@@ -2,7 +2,10 @@[m [mimport { useMemo, useState } from 'react';[m
+ import Lightbox from '../components/Lightbox';[m
+ [m
+ const images = [[m
+[31m-  { src: 'resort3.jpeg', alt: 'Ajara Nisarga Resort exterior view', category: 'Resort' },[m
+[32m+[m[32m  { src: '/resort3.jpeg', alt: 'Ajara Nisarga Resort swimming pool and veranda', category: 'Resort' },[m
+[32m+[m[32m  { src: '/resort-cottage-courtyard.jpeg', alt: 'Red laterite cottage veranda under green tree canopy at Ajara Nisarga Resort', category: 'Cottages' },[m
+[32m+[m[32m  { src: '/resort-garden-pathway.jpeg', alt: 'Landscaped garden pathway leading to cottages at Ajara Nisarga Resort', category: 'Nature' },[m
+[32m+[m[32m  { src: '/resort-entrance.jpeg', alt: 'Palm-lined entrance gate of Ajara Nisarga Resort', category: 'Resort' },[m
+   { src: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=1200&q=80', alt: 'Cozy cottage interior and sit-out inspiration', category: 'Cottages' },[m
+   { src: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&q=80', alt: 'Evening campfire ambience at a nature stay', category: 'Activities' },[m
+   { src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80', alt: 'Misty greenery and natural surroundings', category: 'Nature' },[m
+[1mdiff --git a/frontend/src/pages/Home.jsx b/frontend/src/pages/Home.jsx[m
+[1mindex a868699..0e71a9e 100644[m
+[1m--- a/frontend/src/pages/Home.jsx[m
+[1m+++ b/frontend/src/pages/Home.jsx[m
+[36m@@ -10,6 +10,33 @@[m [mconst highlights = [[m
+   { icon: '🤝', title: 'Direct Support', desc: 'Quick help over phone or WhatsApp for enquiries and planning.' }[m
+ ];[m
+ [m
+[32m+[m[32mconst resortPhotos = [[m
+[32m+[m[32m  {[m
+[32m+[m[32m    src: '/resort-entrance.jpeg',[m
+[32m+[m[32m    alt: 'Palm-lined entrance gate of Ajara Nisarga Resort',[m
+[32m+[m[32m    title: 'Welcome Gate',[m
+[32m+[m[32m    caption: 'Palm-lined approach and resort entrance'[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    src: '/resort-cottage-courtyard.jpeg',[m
+[32m+[m[32m    alt: 'Red laterite cottage veranda under green tree canopy at Ajara Nisarga Resort',[m
+[32m+[m[32m    title: 'Shaded Cottage Veranda',[m
+[32m+[m[32m    caption: 'Cool stone courtyard under lush trees'[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    src: '/resort-garden-pathway.jpeg',[m
+[32m+[m[32m    alt: 'Garden pathway leading to cottages at Ajara Nisarga Resort',[m
+[32m+[m[32m    title: 'Garden Walkways',[m
+[32m+[m[32m    caption: 'Green landscaped paths to your stay'[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    src: '/resort3.jpeg',[m
+[32m+[m[32m    alt: 'Swimming pool and sit-out veranda at Ajara Nisarga Resort',[m
+[32m+[m[32m    title: 'Poolside & Sit-Out',[m
+[32m+[m[32m    caption: 'Refreshing pool surrounded by greenery'[m
+[32m+[m[32m  }[m
+[32m+[m[32m];[m
+[32m+[m
+ const faqs = [[m
+   { q: 'How do I book a stay?', a: 'Use the “Check Availability” button or the contact page to submit an enquiry. Our team will confirm availability and details with you directly.' },[m
+   { q: 'Is the booking instantly confirmed online?', a: 'No. All submissions are enquiries. Availability and final confirmation are provided by the resort team.' },[m
+[36m@@ -74,7 +101,7 @@[m [mexport default function Home() {[m
+           <div className="about-flex-container">[m
+             <div className="fade-up" style={{ flex: '1 1 340px', width: '100%', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}>[m
+               <img[m
+[31m-                src="resort3.jpeg"[m
+[32m+[m[32m                src="/resort3.jpeg"[m
+                 alt="View of Ajara Nisarga Resort property"[m
+                 loading="lazy"[m
+                 style={{ width: '100%', height: '100%', minHeight: '300px', objectFit: 'cover' }}[m
+[36m@@ -131,6 +158,38 @@[m [mexport default function Home() {[m
+         </div>[m
+       </section>[m
+ [m
+[32m+[m[32m      {/* RESORT GLIMPSES */}[m
+[32m+[m[32m      <section className="section-padding bg-section-fade">[m
+[32m+[m[32m        <div className="container">[m
+[32m+[m[32m          <SectionHeading[m
+[32m+[m[32m            tag="Around the Property"[m
+[32m+[m[32m            title="Glimpses of Ajara Nisarga Resort"[m
+[32m+[m[32m            desc="Take a look at our entrance, shaded laterite cottages, garden walkways, and poolside area."[m
+[32m+[m[32m          />[m
+[32m+[m[32m          <div className="card-grid cols-4 fade-up">[m
+[32m+[m[32m            {resortPhotos.map((photo) => ([m
+[32m+[m[32m              <Link key={photo.src} to="/gallery" className="exp-card" style={{ display: 'block' }}>[m
+[32m+[m[32m                <div className="img-wrap">[m
+[32m+[m[32m                  <img[m
+[32m+[m[32m                    src={photo.src}[m
+[32m+[m[32m                    alt={photo.alt}[m
+[32m+[m[32m                    loading="lazy"[m
+[32m+[m[32m                    style={{ objectPosition: 'center top' }}[m
+[32m+[m[32m                  />[m
+[32m+[m[32m                </div>[m
+[32m+[m[32m                <div className="content">[m
+[32m+[m[32m                  <h3 style={{ color: 'var(--forest)', marginBottom: '0.25rem' }}>{photo.title}</h3>[m
+[32m+[m[32m                  <p style={{ fontSize: '0.8rem' }}>{photo.caption}</p>[m
+[32m+[m[32m                </div>[m
+[32m+[m[32m              </Link>[m
+[32m+[m[32m            ))}[m
+[32m+[m[32m          </div>[m
+[32m+[m[32m          <div style={{ textAlign: 'center', marginTop: '2rem' }}>[m
+[32m+[m[32m            <Link to="/gallery" className="outline-btn btn-hover">View Full Gallery →</Link>[m
+[32m+[m[32m          </div>[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m      </section>[m
+[32m+[m
+       {/* LOCATION & CONTACT */}[m
+       <section id="location" className="section-padding" style={{ background: 'var(--cream)' }}>[m
+         <div className="container">[m
+[36m@@ -156,10 +215,15 @@[m [mexport default function Home() {[m
+                   <h3 style={{ color: 'var(--forest)' }}>Contact</h3>[m
+                   <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>[m
+                     Phone/WhatsApp: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>[m
+[32m+[m[32m                    {' / '}[m
+[32m+[m[32m                    <a href={`tel:${resortInfo.secondaryPhoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.secondaryPhone}</a>[m
+                   </p>[m
+                   <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>[m
+                     Email: <a href={`mailto:${resortInfo.email}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.email}</a>[m
+                   </p>[m
+[32m+[m[32m                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>[m
+[32m+[m[32m                    Instagram: <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.instagramHandle}</a>[m
+[32m+[m[32m                  </p>[m
+                 </div>[m
+               </div>[m
+ [m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToMinutes/index.d.ts b/node_modules/date-fns/fp/hoursToMinutes/index.d.ts[m
+[1mdeleted file mode 100644[m
+[1mindex e834de4..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToMinutes/index.d.ts[m
+[1m+++ /dev/null[m
+[36m@@ -1,4 +0,0 @@[m
+[31m-// This file is generated automatically by `scripts/build/typings.js`. Please, don't change it.[m
+[31m-[m
+[31m-import { hoursToMinutes } from 'date-fns/fp'[m
+[31m-export default hoursToMinutes[m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToMinutes/index.js b/node_modules/date-fns/fp/hoursToMinutes/index.js[m
+[1mdeleted file mode 100644[m
+[1mindex 0374d9c..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToMinutes/index.js[m
+[1m+++ /dev/null[m
+[36m@@ -1,13 +0,0 @@[m
+[31m-"use strict";[m
+[31m-[m
+[31m-var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;[m
+[31m-Object.defineProperty(exports, "__esModule", {[m
+[31m-  value: true[m
+[31m-});[m
+[31m-exports.default = void 0;[m
+[31m-var _index = _interopRequireDefault(require("../../hoursToMinutes/index.js"));[m
+[31m-var _index2 = _interopRequireDefault(require("../_lib/convertToFP/index.js"));[m
+[31m-// This file is generated automatically by `scripts/build/fp.ts`. Please, don't change it.[m
+[31m-var _default = (0, _index2.default)(_index.default, 1);[m
+[31m-exports.default = _default;[m
+[31m-module.exports = exports.default;[m
+\ No newline at end of file[m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToMinutes/index.js.flow b/node_modules/date-fns/fp/hoursToMinutes/index.js.flow[m
+[1mdeleted file mode 100644[m
+[1mindex aa51b5f..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToMinutes/index.js.flow[m
+[1m+++ /dev/null[m
+[36m@@ -1,54 +0,0 @@[m
+[31m-// @flow[m
+[31m-// This file is generated automatically by `scripts/build/typings.js`. Please, don't change it.[m
+[31m-[m
+[31m-export type Interval = {[m
+[31m-  start: Date | number,[m
+[31m-  end: Date | number,[m
+[31m-}[m
+[31m-[m
+[31m-export type Locale = {[m
+[31m-  code?: string,[m
+[31m-  formatDistance?: (...args: Array<any>) => any,[m
+[31m-  formatRelative?: (...args: Array<any>) => any,[m
+[31m-  localize?: {[m
+[31m-    ordinalNumber: (...args: Array<any>) => any,[m
+[31m-    era: (...args: Array<any>) => any,[m
+[31m-    quarter: (...args: Array<any>) => any,[m
+[31m-    month: (...args: Array<any>) => any,[m
+[31m-    day: (...args: Array<any>) => any,[m
+[31m-    dayPeriod: (...args: Array<any>) => any,[m
+[31m-  },[m
+[31m-  formatLong?: {[m
+[31m-    date: (...args: Array<any>) => any,[m
+[31m-    time: (...args: Array<any>) => any,[m
+[31m-    dateTime: (...args: Array<any>) => any,[m
+[31m-  },[m
+[31m-  match?: {[m
+[31m-    ordinalNumber: (...args: Array<any>) => any,[m
+[31m-    era: (...args: Array<any>) => any,[m
+[31m-    quarter: (...args: Array<any>) => any,[m
+[31m-    month: (...args: Array<any>) => any,[m
+[31m-    day: (...args: Array<any>) => any,[m
+[31m-    dayPeriod: (...args: Array<any>) => any,[m
+[31m-  },[m
+[31m-  options?: {[m
+[31m-    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6,[m
+[31m-    firstWeekContainsDate?: 1 | 2 | 3 | 4 | 5 | 6 | 7,[m
+[31m-  },[m
+[31m-}[m
+[31m-[m
+[31m-export type Duration = {[m
+[31m-  years?: number,[m
+[31m-  months?: number,[m
+[31m-  weeks?: number,[m
+[31m-  days?: number,[m
+[31m-  hours?: number,[m
+[31m-  minutes?: number,[m
+[31m-  seconds?: number,[m
+[31m-}[m
+[31m-[m
+[31m-export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6[m
+[31m-[m
+[31m-type CurriedFn1<A, R> = <A>(a: A) => R[m
+[31m-[m
+[31m-declare module.exports: CurriedFn1<number, number>[m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToMinutes/package.json b/node_modules/date-fns/fp/hoursToMinutes/package.json[m
+[1mdeleted file mode 100644[m
+[1mindex 5db202c..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToMinutes/package.json[m
+[1m+++ /dev/null[m
+[36m@@ -1,5 +0,0 @@[m
+[31m-{[m
+[31m-  "sideEffects": false,[m
+[31m-  "module": "../../esm/fp/hoursToMinutes/index.js",[m
+[31m-  "typings": "../../typings.d.ts"[m
+[31m-}[m
+\ No newline at end of file[m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToSeconds/index.d.ts b/node_modules/date-fns/fp/hoursToSeconds/index.d.ts[m
+[1mdeleted file mode 100644[m
+[1mindex 35a5bfd..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToSeconds/index.d.ts[m
+[1m+++ /dev/null[m
+[36m@@ -1,4 +0,0 @@[m
+[31m-// This file is generated automatically by `scripts/build/typings.js`. Please, don't change it.[m
+[31m-[m
+[31m-import { hoursToSeconds } from 'date-fns/fp'[m
+[31m-export default hoursToSeconds[m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToSeconds/index.js b/node_modules/date-fns/fp/hoursToSeconds/index.js[m
+[1mdeleted file mode 100644[m
+[1mindex 7442d72..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToSeconds/index.js[m
+[1m+++ /dev/null[m
+[36m@@ -1,13 +0,0 @@[m
+[31m-"use strict";[m
+[31m-[m
+[31m-var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;[m
+[31m-Object.defineProperty(exports, "__esModule", {[m
+[31m-  value: true[m
+[31m-});[m
+[31m-exports.default = void 0;[m
+[31m-var _index = _interopRequireDefault(require("../../hoursToSeconds/index.js"));[m
+[31m-var _index2 = _interopRequireDefault(require("../_lib/convertToFP/index.js"));[m
+[31m-// This file is generated automatically by `scripts/build/fp.ts`. Please, don't change it.[m
+[31m-var _default = (0, _index2.default)(_index.default, 1);[m
+[31m-exports.default = _default;[m
+[31m-module.exports = exports.default;[m
+\ No newline at end of file[m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToSeconds/index.js.flow b/node_modules/date-fns/fp/hoursToSeconds/index.js.flow[m
+[1mdeleted file mode 100644[m
+[1mindex aa51b5f..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToSeconds/index.js.flow[m
+[1m+++ /dev/null[m
+[36m@@ -1,54 +0,0 @@[m
+[31m-// @flow[m
+[31m-// This file is generated automatically by `scripts/build/typings.js`. Please, don't change it.[m
+[31m-[m
+[31m-export type Interval = {[m
+[31m-  start: Date | number,[m
+[31m-  end: Date | number,[m
+[31m-}[m
+[31m-[m
+[31m-export type Locale = {[m
+[31m-  code?: string,[m
+[31m-  formatDistance?: (...args: Array<any>) => any,[m
+[31m-  formatRelative?: (...args: Array<any>) => any,[m
+[31m-  localize?: {[m
+[31m-    ordinalNumber: (...args: Array<any>) => any,[m
+[31m-    era: (...args: Array<any>) => any,[m
+[31m-    quarter: (...args: Array<any>) => any,[m
+[31m-    month: (...args: Array<any>) => any,[m
+[31m-    day: (...args: Array<any>) => any,[m
+[31m-    dayPeriod: (...args: Array<any>) => any,[m
+[31m-  },[m
+[31m-  formatLong?: {[m
+[31m-    date: (...args: Array<any>) => any,[m
+[31m-    time: (...args: Array<any>) => any,[m
+[31m-    dateTime: (...args: Array<any>) => any,[m
+[31m-  },[m
+[31m-  match?: {[m
+[31m-    ordinalNumber: (...args: Array<any>) => any,[m
+[31m-    era: (...args: Array<any>) => any,[m
+[31m-    quarter: (...args: Array<any>) => any,[m
+[31m-    month: (...args: Array<any>) => any,[m
+[31m-    day: (...args: Array<any>) => any,[m
+[31m-    dayPeriod: (...args: Array<any>) => any,[m
+[31m-  },[m
+[31m-  options?: {[m
+[31m-    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6,[m
+[31m-    firstWeekContainsDate?: 1 | 2 | 3 | 4 | 5 | 6 | 7,[m
+[31m-  },[m
+[31m-}[m
+[31m-[m
+[31m-export type Duration = {[m
+[31m-  years?: number,[m
+[31m-  months?: number,[m
+[31m-  weeks?: number,[m
+[31m-  days?: number,[m
+[31m-  hours?: number,[m
+[31m-  minutes?: number,[m
+[31m-  seconds?: number,[m
+[31m-}[m
+[31m-[m
+[31m-export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6[m
+[31m-[m
+[31m-type CurriedFn1<A, R> = <A>(a: A) => R[m
+[31m-[m
+[31m-declare module.exports: CurriedFn1<number, number>[m
+[1mdiff --git a/node_modules/date-fns/fp/hoursToSeconds/package.json b/node_modules/date-fns/fp/hoursToSeconds/package.json[m
+[1mdeleted file mode 100644[m
+[1mindex 17af908..0000000[m
+[1m--- a/node_modules/date-fns/fp/hoursToSeconds/package.json[m
+[1m+++ /dev/null[m
+[36m@@ -1,5 +0,0 @@[m
+[31m-{[m
+[31m-  "sideEffects": false,[m
+[31m-  "module": "../../esm/fp/hoursToSeconds/index.js",[m
+[31m-  "typings": "../../typings.d.ts"[m
+[31m-}[m
+\ No newline at end of file[m
+[1mdiff --git a/node_modules/date-fns/fp/intervalToDuration/index.d.ts b/node_modules/date-fns/fp/intervalToDuration/index.d.ts[m
+[1mdeleted file mode 100644[m
+[1mindex 4b2381d..0000000[m
+[1m--- a/node_modules/date-fns/fp/intervalToDuration/index.d.ts[m
+[1m+++ /dev/null[m
+[36m@@ -1,4 +0,0 @@[m
+[31m-// This file is generated automatically by `scripts/build/typings.js`. Please, don't change it.[m
+[31m-[m
+[31m-import { intervalToDuration } from 'date-fns/fp'[m
+[31m-export default intervalToDuration[m
+[1mdiff --git a/node_modules/date-fns/fp/intervalToDuration/index.js b/node_modules/date-fns/fp/intervalToDuration/index.js[m
+[1mdeleted file mode 100644[m
+[1mindex ff5e1ce..0000000[m
+[1m--- a/node_modules/date-fns/fp/intervalToDuration/index.js[m
+[1m+++ /dev/null[m
+[36m@@ -1,13 +0,0 @@[m
+[31m-"use strict";[m
+[31m-[m
+[31m-var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;[m
+[31m-Obj
