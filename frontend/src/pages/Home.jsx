@@ -2,39 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resortInfo } from '../data/resortInfo';
 import BookingModal from '../components/BookingModal';
+import { LeafIcon, HomeIcon, CalendarIcon, PhoneIcon, MapPinIcon, ClockIcon } from '../components/Icons';
 
 const highlights = [
-  { icon: '🌿', title: 'Peaceful Setting', desc: 'Green surroundings, fresh air, and a calm village atmosphere.' },
-  { icon: '🏡', title: 'Comfortable Cottages', desc: 'Cozy options for couples, families, and small groups.' },
-  { icon: '🎉', title: 'Activities & Events', desc: 'Pool, rain dance, campfire, and event enquiries for occasions.' },
-  { icon: '🤝', title: 'Direct Support', desc: 'Quick help over phone or WhatsApp for enquiries and planning.' }
-];
-
-const resortPhotos = [
-  {
-    src: '/resort-entrance.jpeg',
-    alt: 'Palm-lined entrance gate of Ajara Nisarga Resort',
-    title: 'Welcome Gate',
-    caption: 'Palm-lined approach and resort entrance'
-  },
-  {
-    src: '/resort-cottage-courtyard.jpeg',
-    alt: 'Red laterite cottage veranda under green tree canopy at Ajara Nisarga Resort',
-    title: 'Shaded Cottage Veranda',
-    caption: 'Cool stone courtyard under lush trees'
-  },
-  {
-    src: '/resort-garden-pathway.jpeg',
-    alt: 'Garden pathway leading to cottages at Ajara Nisarga Resort',
-    title: 'Garden Walkways',
-    caption: 'Green landscaped paths to your stay'
-  },
-  {
-    src: '/resort3.jpeg',
-    alt: 'Swimming pool and sit-out veranda at Ajara Nisarga Resort',
-    title: 'Poolside & Sit-Out',
-    caption: 'Refreshing pool surrounded by greenery'
-  }
+  { Icon: LeafIcon, title: 'Peaceful Setting', desc: 'Green surroundings, fresh air, and a calm village atmosphere.' },
+  { Icon: HomeIcon, title: 'Comfortable Cottages', desc: 'Cozy options for couples, families, and small groups.' },
+  { Icon: CalendarIcon, title: 'Activities & Events', desc: 'Pool, rain dance, campfire, and event enquiries for occasions.' },
+  { Icon: PhoneIcon, title: 'Direct Support', desc: 'Quick help over phone or WhatsApp for enquiries and planning.' }
 ];
 
 const faqs = [
@@ -99,7 +73,7 @@ export default function Home() {
       <section className="section-padding bg-section-fade">
         <div className="container">
           <div className="about-flex-container">
-            <div className="fade-up" style={{ flex: '1 1 340px', width: '100%', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}>
+            <div className="fade-up" style={{ flex: '1 1 280px', width: '100%', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}>
               <img
                 src="/resort3.jpeg"
                 alt="View of Ajara Nisarga Resort property"
@@ -147,45 +121,13 @@ export default function Home() {
             desc="Thoughtful hospitality, natural surroundings, and experiences designed for relaxation and togetherness."
           />
           <div className="card-grid cols-4 fade-up">
-            {highlights.map((item) => (
-              <div key={item.title} className="icon-card">
-                <div className="icon-circle" aria-hidden="true">{item.icon}</div>
-                <h3>{item.title}</h3>
-                <p>{item.desc}</p>
+            {highlights.map(({ Icon, title, desc }) => (
+              <div key={title} className="icon-card">
+                <div className="icon-circle" aria-hidden="true"><Icon size={22} /></div>
+                <h3>{title}</h3>
+                <p>{desc}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* RESORT GLIMPSES */}
-      <section className="section-padding bg-section-fade">
-        <div className="container">
-          <SectionHeading
-            tag="Around the Property"
-            title="Glimpses of Ajara Nisarga Resort"
-            desc="Take a look at our entrance, shaded laterite cottages, garden walkways, and poolside area."
-          />
-          <div className="card-grid cols-4 fade-up">
-            {resortPhotos.map((photo) => (
-              <Link key={photo.src} to="/gallery" className="exp-card" style={{ display: 'block' }}>
-                <div className="img-wrap">
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    loading="lazy"
-                    style={{ objectPosition: 'center top' }}
-                  />
-                </div>
-                <div className="content">
-                  <h3 style={{ color: 'var(--forest)', marginBottom: '0.25rem' }}>{photo.title}</h3>
-                  <p style={{ fontSize: '0.8rem' }}>{photo.caption}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-            <Link to="/gallery" className="outline-btn btn-hover">View Full Gallery →</Link>
           </div>
         </div>
       </section>
@@ -200,43 +142,45 @@ export default function Home() {
           />
           <div className="contact-grid fade-up">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                <div className="icon-circle" aria-hidden="true">📍</div>
-                <div>
-                  <h3 style={{ color: 'var(--forest)' }}>Address</h3>
-                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6 }}>{resortInfo.address}</p>
-                  <a href={resortInfo.mapDirectionsUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold)', fontWeight: 700 }}>Get Directions →</a>
+              <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start', padding: '1.25rem' }}>
+                <div className="icon-circle" style={{ margin: 0, flexShrink: 0 }} aria-hidden="true"><MapPinIcon size={20} /></div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <h3 style={{ color: 'var(--forest)', marginBottom: '0.35rem' }}>Address</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.55, marginBottom: '0.35rem' }}>{resortInfo.address}</p>
+                  <a href={resortInfo.mapDirectionsUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold)', fontWeight: 700, fontSize: '0.875rem' }}>Get Directions →</a>
                 </div>
               </div>
 
-              <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                <div className="icon-circle" aria-hidden="true">📞</div>
-                <div>
-                  <h3 style={{ color: 'var(--forest)' }}>Contact</h3>
-                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
+              <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start', padding: '1.25rem' }}>
+                <div className="icon-circle" style={{ margin: 0, flexShrink: 0 }} aria-hidden="true"><PhoneIcon size={20} /></div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <h3 style={{ color: 'var(--forest)', marginBottom: '0.35rem' }}>Contact</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.55, marginBottom: '0.25rem' }}>
                     Phone/WhatsApp: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
-                    {' / '}
-                    <a href={`tel:${resortInfo.secondaryPhoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.secondaryPhone}</a>
                   </p>
-                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.55, marginBottom: '0.25rem' }}>
                     Email: <a href={`mailto:${resortInfo.email}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.email}</a>
                   </p>
-                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.55 }}>
                     Instagram: <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.instagramHandle}</a>
                   </p>
                 </div>
               </div>
 
-              <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start', background: 'var(--forest)', color: '#fff' }}>
-                <div className="icon-circle" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff' }} aria-hidden="true">⏰</div>
-                <div>
-                  <h3 style={{ color: '#fff' }}>Timings</h3>
-                  <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.95)' }}>Check-in: {resortInfo.checkIn}</p>
-                  <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.95)' }}>Check-out: {resortInfo.checkOut}</p>
+              <div className="icon-card" style={{ textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'flex-start', padding: '1.25rem', background: 'var(--forest)', color: '#fff' }}>
+                <div className="icon-circle" style={{ margin: 0, flexShrink: 0, background: 'rgba(255,255,255,0.2)', color: '#fff' }} aria-hidden="true"><ClockIcon size={20} style={{ color: '#fff' }} /></div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <h3 style={{ color: '#fff', marginBottom: '0.35rem' }}>Timings</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.95)', lineHeight: 1.55, marginBottom: '0.2rem' }}>
+                    Check-in: <strong>{resortInfo.checkIn}</strong>
+                  </p>
+                  <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.95)', lineHeight: 1.55 }}>
+                    Check-out: <strong>{resortInfo.checkOut}</strong>
+                  </p>
                 </div>
               </div>
 
-              <button onClick={() => openBooking()} className="primary-btn btn-hover" style={{ border: 'none', cursor: 'pointer' }}>Send a Stay Enquiry</button>
+              <button onClick={() => openBooking()} className="primary-btn btn-hover" style={{ border: 'none', cursor: 'pointer', width: '100%' }}>Send a Stay Enquiry</button>
             </div>
 
             <div className="map-wrap" style={{ borderRadius: '20px', overflow: 'hidden', minHeight: '320px', border: '1px solid var(--border)' }}>

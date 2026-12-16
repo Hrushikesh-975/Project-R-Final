@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminLogin } from '../services/api';
+import { LockIcon, AlertIcon } from '../components/Icons';
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('');
@@ -28,7 +29,9 @@ export default function AdminLogin() {
     <main style={{ minHeight: '85vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '100px 20px 60px', background: '#f4f9f4' }}>
       <div style={{ maxWidth: '420px', width: '100%', background: '#fff', padding: '40px 30px', borderRadius: '30px', boxShadow: '0 15px 35px rgba(0,0,0,0.06)' }}>
         <div style={{ textAlign: 'center', marginBottom: '25px' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '5px' }}>🔒</div>
+          <div style={{ width: '3.5rem', height: '3.5rem', margin: '0 auto 10px', borderRadius: '50%', background: 'hsl(130 52% 35% / 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--forest)' }}>
+            <LockIcon size={26} />
+          </div>
           <span style={{ color: 'var(--gold)', letterSpacing: '2px', textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 700 }}>
             Ajara Nisarga Resort
           </span>
@@ -38,8 +41,9 @@ export default function AdminLogin() {
         </div>
 
         {error && (
-          <div style={{ background: '#ffebee', color: '#c62828', padding: '10px 15px', borderRadius: '10px', fontSize: '0.85rem', marginBottom: '20px', borderLeft: '4px solid #c62828' }}>
-            ⚠️ {error}
+          <div style={{ background: '#ffebee', color: '#c62828', padding: '10px 15px', borderRadius: '10px', fontSize: '0.85rem', marginBottom: '20px', borderLeft: '4px solid #c62828', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <AlertIcon size={16} />
+            <span>{error}</span>
           </div>
         )}
 

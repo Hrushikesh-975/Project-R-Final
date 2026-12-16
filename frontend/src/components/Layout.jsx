@@ -3,6 +3,31 @@ import { Link, useLocation } from 'react-router-dom';
 import RouteAnimations from './RouteAnimations';
 import { resortInfo } from '../data/resortInfo';
 import BookingModal from './BookingModal';
+import {
+  HomeIcon,
+  LeafIcon,
+  CameraIcon,
+  StarIcon,
+  PhoneIcon,
+  MountainIcon,
+  CompassIcon,
+  MapPinIcon,
+  CalendarIcon,
+  ClockIcon,
+  MenuIcon,
+  CloseIcon
+} from './Icons';
+
+const mobileNavItems = [
+  { to: '/', label: 'Home', Icon: HomeIcon },
+  { to: '/about', label: 'About Us', Icon: LeafIcon },
+  { to: '/stay', label: 'Cottages & Stay', Icon: CalendarIcon },
+  { to: '/activities', label: 'Things To Do', Icon: CompassIcon },
+  { to: '/gallery', label: 'Photo Gallery', Icon: CameraIcon },
+  { to: '/sightseeing', label: 'Sightseeing', Icon: MountainIcon },
+  { to: '/review', label: 'Guest Reviews', Icon: StarIcon },
+  { to: '/contact', label: 'Contact', Icon: PhoneIcon }
+];
 
 export default function Layout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -19,15 +44,20 @@ export default function Layout({ children }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll & handle Escape key when mobile menu is open
   useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
     if (mobileMenuOpen) {
       document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
     } else {
       document.body.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileMenuOpen]);
 
@@ -80,31 +110,105 @@ export default function Layout({ children }) {
             </Link>
           </div>
 
-          <button className="mobile-toggle" onClick={toggleMobile} aria-label="Toggle navigation menu">
-            {mobileMenuOpen ? '✕' : '☰'}
+          <button
+            className="mobile-toggle"
+            onClick={toggleMobile}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobileMenu"
+          >
+            {mobileMenuOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
           </button>
         </div>
 
-        {/* Mobile menu dropdown */}
-        <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`} id="mobileMenu">
-          <Link to="/" onClick={closeMobile}>Home</Link>
-          <Link to="/about" onClick={closeMobile}>About</Link>
-          <Link to="/stay" onClick={closeMobile}>Stay</Link>
-          <Link to="/activities" onClick={closeMobile}>Things To Do</Link>
-          <Link to="/gallery" onClick={closeMobile}>Gallery</Link>
-          <Link to="/sightseeing" onClick={closeMobile}>Sightseeing</Link>
-          <Link to="/review" onClick={closeMobile}>Guest Reviews</Link>
-          <Link to="/contact" onClick={closeMobile}>Contact Us</Link>
-          <button 
-            onClick={() => { closeMobile(); setIsBookingModalOpen(true); }} 
-            className="book-btn btn-hover"
-            style={{ width: '80%', padding: '12px', border: 'none' }}
-          >
-            Book Stay
-          </button>
-          <Link to="/bookevent" className="book-btn btn-hover" onClick={closeMobile} style={{ width: '80%', padding: '12px', background: 'var(--gold)', color: 'var(--forest-dark)', textAlign: 'center' }}>
-            Book Event / Package
-          </Link>
+        {/* Mobile menu backdrop */}
+        {mobileMenuOpen && (
+          <div
+            className="mobile-menu-backdrop"
+            onClick={closeMobile}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Mobile drawer menu */}
+        <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`} id="mobileMenu" role="dialog" aria-label="Mobile navigation">
+          <div className="mobile-drawer-header">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span className="mobile-drawer-logo-badge" aria-hidden="true">
+                <LeafIcon size={18} />
+              </span>
+              <div>
+                <strong style={{ display: 'block', color: 'var(--cream)', fontFamily: "'Playfair Display', serif", fontSize: '1.05rem', lineHeight: 1.2 }}>
+                  {resortInfo.name}
+                </strong>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'hsl(40 33% 97% / 0.68)', fontSize: '0.72rem' }}>
+                  <MapPinIcon size={11} style={{ color: 'var(--gold)' }} />
+                  {resortInfo.locationShort}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={closeMobile}
+              aria-label="Close menu"
+              className="mobile-drawer-close"
+            >
+              <CloseIcon size={18} />
+            </button>
+          </div>
+
+          <div className="mobile-drawer-grid">
+            {mobileNavItems.map(({ to, label, Icon }) => {
+              const isActive = pathname === to;
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={closeMobile}
+                  className={`mobile-drawer-tile ${isActive ? 'active' : ''}`}
+                >
+                  <span className="mobile-drawer-tile-icon" aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
+                  <span className="mobile-drawer-tile-label">{label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mobile-drawer-actions">
+            <button
+              type="button"
+              onClick={() => { closeMobile(); setIsBookingModalOpen(true); }}
+              className="book-btn btn-hover"
+              style={{ width: '100%', padding: '12px', border: 'none', borderRadius: '12px' }}
+            >
+              Check Stay Availability
+            </button>
+            <Link
+              to="/bookevent"
+              className="book-btn btn-hover"
+              onClick={closeMobile}
+              style={{ width: '100%', padding: '12px', background: 'var(--gold)', color: 'var(--forest-dark)', textAlign: 'center', borderRadius: '12px' }}
+            >
+              Book Event / Package
+            </Link>
+          </div>
+
+          <div className="mobile-drawer-footer">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'hsl(40 33% 97% / 0.72)', fontSize: '0.76rem' }}>
+              <ClockIcon size={13} style={{ color: 'var(--gold)' }} />
+              <span>Check-in &amp; Check-out: {resortInfo.checkIn}</span>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
+              <a href={`tel:${resortInfo.phoneRaw}`} className="mobile-drawer-chip">
+                <PhoneIcon size={13} /> {resortInfo.phone}
+              </a>
+              <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer" className="mobile-drawer-chip">
+                {resortInfo.instagramHandle}
+              </a>
+            </div>
+          </div>
         </div>
       </nav>
 
@@ -130,9 +234,7 @@ export default function Layout({ children }) {
             <Link to="/gallery">Gallery</Link>
             <Link to="/sightseeing">Local Sightseeing</Link>
             <Link to="/review">Reviews</Link>
-            <Link to="/natureimpact">Nature Impact</Link>
             <Link to="/contact">Contact</Link>
-            <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ({resortInfo.instagramHandle})</a>
             <Link to="/admin" style={{ opacity: 0.6 }}>Admin Login</Link>
           </div>
 
@@ -156,13 +258,13 @@ export default function Layout({ children }) {
       </a>
 
       {/* ===== MOBILE BOTTOM NAV ===== */}
-      <nav className="mobile-bottom-nav">
-        <Link to="/"><span className="emoji">🏠</span><span className="label">Home</span></Link>
-        <Link to="/stay"><span className="emoji">🏡</span><span className="label">Stay</span></Link>
-        <Link to="/gallery"><span className="emoji">📷</span><span className="label">Gallery</span></Link>
-        <Link to="/review"><span className="emoji">⭐</span><span className="label">Review</span></Link>
-        <Link to="/contact" aria-label="Book a stay — go to the contact section">
-          <span className="emoji">📞</span><span className="label" style={{ color: 'var(--gold)', fontWeight: 700 }}>Book</span>
+      <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
+        <Link to="/" className={pathname === '/' ? 'active' : ''}><HomeIcon size={18} /><span className="label">Home</span></Link>
+        <Link to="/stay" className={pathname === '/stay' ? 'active' : ''}><LeafIcon size={18} /><span className="label">Stay</span></Link>
+        <Link to="/gallery" className={pathname === '/gallery' ? 'active' : ''}><CameraIcon size={18} /><span className="label">Gallery</span></Link>
+        <Link to="/review" className={pathname === '/review' ? 'active' : ''}><StarIcon size={18} /><span className="label">Review</span></Link>
+        <Link to="/contact" className={pathname === '/contact' ? 'active' : ''} aria-label="Book a stay — go to the contact section">
+          <PhoneIcon size={18} style={{ color: 'var(--gold)' }} /><span className="label" style={{ color: 'var(--gold)', fontWeight: 700 }}>Book</span>
         </Link>
       </nav>
 

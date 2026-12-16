@@ -1,6 +1,7 @@
 /* Reviews page */
 import { Link } from 'react-router-dom';
 import { resortInfo } from '../data/resortInfo';
+import { StarIcon } from '../components/Icons';
 
 export default function Review() {
   const reviews = [
@@ -47,7 +48,7 @@ export default function Review() {
       <section className="section-padding bg-section-fade" style={{ minHeight: '85vh' }}>
         <div className="container" style={{ textAlign: 'center' }}>
           <p className="section-tag fade-up" style={{ color: 'var(--gold)', letterSpacing: '2px', fontWeight: 600 }}>TESTIMONIALS</p>
-          <h1 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif", fontSize: '2.5rem', marginBottom: '1rem', color: 'var(--forest)' }}>
+          <h1 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif", fontSize: 'clamp(1.8rem, 6vw, 2.5rem)', marginBottom: '1rem', color: 'var(--forest)' }}>
             What Our Guests Say
           </h1>
           <p className="section-desc fade-up" style={{ marginBottom: '3rem' }}>
@@ -61,7 +62,11 @@ export default function Review() {
                 className="icon-card" 
                 style={{ padding: '2rem', borderRadius: '25px', background: '#fff', textAlign: 'left', border: '1px solid rgba(26, 58, 26, 0.05)', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}
               >
-                <div style={{ color: 'var(--gold)', marginBottom: '1rem', fontSize: '1.1rem' }}>{rev.stars}</div>
+                <div style={{ color: 'var(--gold)', marginBottom: '1rem', display: 'flex', gap: '4px' }} aria-label="5 out of 5 stars">
+                  {Array.from({ length: 5 }).map((_, starIdx) => (
+                    <StarIcon key={starIdx} size={16} filled />
+                  ))}
+                </div>
                 <p style={{ fontStyle: 'italic', fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
                   {rev.text}
                 </p>

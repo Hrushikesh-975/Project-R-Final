@@ -51,13 +51,14 @@ export default function Gallery() {
             Explore glimpses of the resort, cottages, nature, activities, and experiences. Some images are representative visuals used to illustrate amenities and atmosphere; please contact us for current on-site photos and availability.
           </p>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '2rem' }} role="tablist" aria-label="Gallery categories">
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '0.75rem' }} role="tablist" aria-label="Gallery categories">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => { setActiveCategory(cat); setCurrentIndex(0); }}
                 style={{
-                  padding: '8px 18px',
+                  padding: '8px 16px',
+                  minHeight: '40px',
                   borderRadius: '50px',
                   border: '1px solid var(--forest)',
                   background: activeCategory === cat ? 'var(--forest)' : 'transparent',
@@ -74,6 +75,10 @@ export default function Gallery() {
             ))}
           </div>
 
+          <p style={{ fontSize: '0.8rem', color: 'var(--muted)', marginBottom: '1.5rem' }}>
+            Showing {filteredImages.length} {filteredImages.length === 1 ? 'photo' : 'photos'} — tap any photo to view full size
+          </p>
+
           <div className="gallery-grid fade-up">
             {filteredImages.map((img, index) => (
               <button
@@ -81,9 +86,15 @@ export default function Gallery() {
                 className="gallery-item"
                 onClick={() => openLightbox(index)}
                 aria-label={`View image: ${img.alt}`}
-                style={{ border: 'none', background: 'none', padding: 0, width: '100%', display: 'block' }}
+                style={{ border: 'none', background: '#fff', padding: 0, width: '100%', display: 'block' }}
               >
                 <img src={img.src} alt={img.alt} loading="lazy" />
+                <div className="gallery-item-caption">
+                  <strong style={{ display: 'block', color: 'var(--gold-light)', fontSize: '0.68rem', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>
+                    {img.category}
+                  </strong>
+                  <span>{img.alt}</span>
+                </div>
               </button>
             ))}
           </div>
