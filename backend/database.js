@@ -41,6 +41,10 @@ function initializeDatabase() {
         room_name TEXT DEFAULT 'General Stay',
         message TEXT DEFAULT '',
         status TEXT DEFAULT 'new',
+        admin_notes TEXT DEFAULT '',
+        quoted_amount INTEGER DEFAULT 0,
+        advance_paid INTEGER DEFAULT 0,
+        payment_status TEXT DEFAULT 'unpaid',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
@@ -54,6 +58,10 @@ function initializeDatabase() {
         { name: 'check_out', type: "TEXT DEFAULT ''" },
         { name: 'room_name', type: "TEXT DEFAULT 'General Stay'" },
         { name: 'status', type: "TEXT DEFAULT 'new'" },
+        { name: 'admin_notes', type: "TEXT DEFAULT ''" },
+        { name: 'quoted_amount', type: 'INTEGER DEFAULT 0' },
+        { name: 'advance_paid', type: 'INTEGER DEFAULT 0' },
+        { name: 'payment_status', type: "TEXT DEFAULT 'unpaid'" },
         { name: 'updated_at', type: 'DATETIME' }
       ], () => {
         db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_stay_ref_unique ON stay_bookings(booking_reference) WHERE booking_reference IS NOT NULL`);
@@ -78,6 +86,10 @@ function initializeDatabase() {
         decoration_req TEXT DEFAULT 'no',
         message TEXT DEFAULT '',
         status TEXT DEFAULT 'new',
+        admin_notes TEXT DEFAULT '',
+        quoted_amount INTEGER DEFAULT 0,
+        advance_paid INTEGER DEFAULT 0,
+        payment_status TEXT DEFAULT 'unpaid',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
@@ -91,6 +103,10 @@ function initializeDatabase() {
         { name: 'food_req', type: "TEXT DEFAULT 'yes'" },
         { name: 'decoration_req', type: "TEXT DEFAULT 'no'" },
         { name: 'status', type: "TEXT DEFAULT 'new'" },
+        { name: 'admin_notes', type: "TEXT DEFAULT ''" },
+        { name: 'quoted_amount', type: 'INTEGER DEFAULT 0' },
+        { name: 'advance_paid', type: 'INTEGER DEFAULT 0' },
+        { name: 'payment_status', type: "TEXT DEFAULT 'unpaid'" },
         { name: 'updated_at', type: 'DATETIME' }
       ], () => {
         db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_event_ref_unique ON event_bookings(booking_reference) WHERE booking_reference IS NOT NULL`);

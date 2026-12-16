@@ -43,6 +43,7 @@ export default function Lightbox({ images = [], currentIndex = 0, isOpen = false
       {/* Navigation - Prev */}
       {images.length > 1 && (
         <button
+          className="lightbox-nav lightbox-nav-prev"
           onClick={(e) => { e.stopPropagation(); onPrev(); }}
           aria-label="Previous image"
           style={{
@@ -87,6 +88,7 @@ export default function Lightbox({ images = [], currentIndex = 0, isOpen = false
       {/* Navigation - Next */}
       {images.length > 1 && (
         <button
+          className="lightbox-nav lightbox-nav-next"
           onClick={(e) => { e.stopPropagation(); onNext(); }}
           aria-label="Next image"
           style={{

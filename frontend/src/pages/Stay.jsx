@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { roomsData } from '../data/roomsData';
 import { resortInfo } from '../data/resortInfo';
 import BookingModal from '../components/BookingModal';
+import { UsersIcon, ClockIcon, IdCardIcon, UtensilsIcon, BanIcon } from '../components/Icons';
 
 export default function Stay() {
   const [selectedRoomModal, setSelectedRoomModal] = useState(null);
@@ -12,9 +13,9 @@ export default function Stay() {
 
   return (
     <main style={{ paddingTop: '80px' }}>
-      <section className="section" id="stay" style={{ padding: '60px 0 80px' }}>
+      <section className="section" id="stay" style={{ padding: '38px 0 64px' }}>
         <div className="container">
-          <div className="section-heading" style={{ textAlign: 'center', marginBottom: '50px' }}>
+          <div className="section-heading" style={{ textAlign: 'center', marginBottom: '34px' }}>
             <span className="section-tag fade-up">Accommodations</span>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 700, color: 'var(--forest)' }}>
               Cozy Nature Cottages &amp; Rooms
@@ -27,13 +28,34 @@ export default function Stay() {
           <div className="card-grid cols-3" style={{ gap: '2rem', marginBottom: '4rem' }}>
             {roomsData.map((room) => (
               <article key={room.id} className="room-card">
-                <div style={{ overflow: 'hidden', height: '240px' }}>
+                <div style={{ position: 'relative', overflow: 'hidden', height: '240px' }}>
                   <img 
                     className="room-img-top" 
                     src={room.image} 
                     alt={room.name} 
                     loading="lazy"
+                    style={{ objectPosition: 'center top' }}
                   />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '12px',
+                      right: '12px',
+                      background: 'rgba(14, 38, 26, 0.84)',
+                      color: '#fff',
+                      padding: '5px 12px',
+                      borderRadius: '50px',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      backdropFilter: 'blur(6px)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px'
+                    }}
+                  >
+                    <UsersIcon size={14} style={{ color: 'var(--gold-light)' }} />
+                    {room.capacity}
+                  </span>
                 </div>
                 <div className="room-body" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div>
@@ -73,37 +95,38 @@ export default function Stay() {
           </div>
 
           {/* ===== HOUSE RULES & STAY POLICIES ===== */}
-          <section className="section-padding" style={{ background: 'var(--cream)', borderRadius: '30px' }}>
-            <div className="container">
-              <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-                <p className="section-tag fade-up">Stay Information</p>
-                <h2 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>Resort Policies</h2>
+          <section style={{ background: 'var(--cream)', borderRadius: '24px', padding: '2.25rem 1.25rem', border: '1px solid var(--border)' }}>
+            <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+              <p className="section-tag fade-up">Stay Information</p>
+              <h2 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif", marginBottom: 0 }}>Resort Policies</h2>
+            </div>
+
+            <div className="card-grid cols-4 fade-up" style={{ gap: '1rem', alignItems: 'stretch' }}>
+              <div className="icon-card" style={{ textAlign: 'left', padding: '1.35rem', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div className="icon-circle" style={{ margin: '0 0 0.9rem 0' }}><ClockIcon size={20} /></div>
+                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>Check-in / Check-out</h3>
+                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>
+                  <span style={{ display: 'block' }}>Check-in: <strong>{resortInfo.checkIn}</strong></span>
+                  <span style={{ display: 'block' }}>Check-out: <strong>{resortInfo.checkOut}</strong></span>
+                </p>
               </div>
 
-              <div className="card-grid cols-4 fade-up">
-                <div className="icon-card" style={{ textAlign: 'left', padding: '1.5rem', background: '#fff' }}>
-                  <div className="icon-circle" style={{ margin: '0 0 1rem 0' }}>🕒</div>
-                  <h3 style={{ fontSize: '1rem', color: 'var(--forest)' }}>Check-in / Check-out</h3>
-                  <p>Check-in: {resortInfo.checkIn}<br />Check-out: {resortInfo.checkOut}</p>
-                </div>
+              <div className="icon-card" style={{ textAlign: 'left', padding: '1.35rem', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div className="icon-circle" style={{ margin: '0 0 0.9rem 0' }}><IdCardIcon size={20} /></div>
+                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>ID Requirement</h3>
+                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>Valid Government ID (Aadhaar/Passport/Driving License) required for all adult guests.</p>
+              </div>
 
-                <div className="icon-card" style={{ textAlign: 'left', padding: '1.5rem', background: '#fff' }}>
-                  <div className="icon-circle" style={{ margin: '0 0 1rem 0' }}>🪪</div>
-                  <h3 style={{ fontSize: '1rem', color: 'var(--forest)' }}>ID Requirement</h3>
-                  <p>Valid Government ID (Aadhaar/Passport/Driving License) required for all adult guests.</p>
-                </div>
+              <div className="icon-card" style={{ textAlign: 'left', padding: '1.35rem', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div className="icon-circle" style={{ margin: '0 0 0.9rem 0' }}><UtensilsIcon size={20} /></div>
+                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>Home Cooked Food</h3>
+                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>Authentic local Maharashtrian veg &amp; non-veg meals available on advance notice.</p>
+              </div>
 
-                <div className="icon-card" style={{ textAlign: 'left', padding: '1.5rem', background: '#fff' }}>
-                  <div className="icon-circle" style={{ margin: '0 0 1rem 0' }}>🍲</div>
-                  <h3 style={{ fontSize: '1rem', color: 'var(--forest)' }}>Home Cooked Food</h3>
-                  <p>Authentic local Maharashtrian veg & non-veg meals available on advance notice.</p>
-                </div>
-
-                <div className="icon-card" style={{ textAlign: 'left', padding: '1.5rem', background: '#fff' }}>
-                  <div className="icon-circle" style={{ margin: '0 0 1rem 0' }}>🚭</div>
-                  <h3 style={{ fontSize: '1rem', color: 'var(--forest)' }}>Eco Guidelines</h3>
-                  <p>Strictly no smoking inside rooms. Please help us maintain 100% clean nature.</p>
-                </div>
+              <div className="icon-card" style={{ textAlign: 'left', padding: '1.35rem', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div className="icon-circle" style={{ margin: '0 0 0.9rem 0' }}><BanIcon size={20} /></div>
+                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>Eco Guidelines</h3>
+                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>Strictly no smoking inside rooms. Please help us maintain 100% clean nature.</p>
               </div>
             </div>
           </section>

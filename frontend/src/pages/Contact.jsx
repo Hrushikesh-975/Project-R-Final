@@ -1,6 +1,7 @@
 /* Contact page */
 import BookingForm from '../components/BookingForm';
 import { resortInfo } from '../data/resortInfo';
+import { MapPinIcon, PhoneIcon, ClockIcon } from '../components/Icons';
 
 const faqs = [
   {
@@ -36,7 +37,7 @@ export default function Contact() {
             </p>
           </div>
 
-          <div className="contact-grid fade-up" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', alignItems: 'start' }}>
+          <div className="contact-grid fade-up" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem', alignItems: 'start' }}>
             <div>
               <h2 style={{ fontSize: '1.3rem', color: 'var(--forest)', marginBottom: '15px', fontFamily: "'Playfair Display', serif" }}>
                 Send a Stay Enquiry
@@ -50,7 +51,7 @@ export default function Contact() {
               </h2>
 
               <div className="contact-info-item" style={{ display: 'flex', gap: '15px', alignItems: 'flex-start', background: '#fff', padding: '18px', borderRadius: '20px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
-                <div className="ci-icon" aria-hidden="true">📍</div>
+                <div className="ci-icon" aria-hidden="true"><MapPinIcon size={18} /></div>
                 <div>
                   <h3 style={{ margin: 0, color: 'var(--forest)', fontSize: '1rem' }}>Address</h3>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)', lineHeight: '1.5' }}>{resortInfo.address}</p>
@@ -61,13 +62,11 @@ export default function Contact() {
               </div>
 
               <div className="contact-info-item" style={{ display: 'flex', gap: '15px', alignItems: 'flex-start', background: '#fff', padding: '18px', borderRadius: '20px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
-                <div className="ci-icon" aria-hidden="true">📞</div>
+                <div className="ci-icon" aria-hidden="true"><PhoneIcon size={18} /></div>
                 <div>
                   <h3 style={{ margin: 0, color: 'var(--forest)', fontSize: '1rem' }}>Phone, WhatsApp, Email &amp; Instagram</h3>
                   <p style={{ margin: '6px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
                     Phone: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
-                    {' / '}
-                    <a href={`tel:${resortInfo.secondaryPhoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.secondaryPhone}</a>
                   </p>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
                     WhatsApp: <a href={`https://wa.me/${resortInfo.whatsappNumber}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
@@ -82,7 +81,7 @@ export default function Contact() {
               </div>
 
               <div className="contact-info-item" style={{ display: 'flex', gap: '15px', alignItems: 'flex-start', background: 'var(--forest)', color: '#fff', padding: '18px', borderRadius: '20px' }}>
-                <div className="ci-icon" aria-hidden="true">⏰</div>
+                <div className="ci-icon" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff' }} aria-hidden="true"><ClockIcon size={18} style={{ color: '#fff' }} /></div>
                 <div>
                   <h3 style={{ margin: 0, color: '#fff', fontSize: '1rem' }}>Check-in &amp; Check-out</h3>
                   <p style={{ margin: '6px 0 0 0', fontSize: '0.9rem', color: 'rgba(255,255,255,0.95)' }}>Check-in: <strong>{resortInfo.checkIn}</strong></p>

@@ -44,9 +44,9 @@ export default function Activities() {
 
   return (
     <main style={{ paddingTop: '80px' }}>
-      <section className="stories-container" style={{ padding: '60px 0 80px' }}>
+      <section className="stories-container" style={{ padding: '38px 0 64px' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
             <p className="section-tag">Memories Await</p>
             <h1 className="section-title" style={{ fontFamily: "'Playfair Display', serif", color: 'var(--forest)' }}>
               Things to Do at {resortInfo.name}

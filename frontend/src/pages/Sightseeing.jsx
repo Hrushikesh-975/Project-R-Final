@@ -1,6 +1,7 @@
 /* Sightseeing page */
 import { Link } from 'react-router-dom';
 import { resortInfo } from '../data/resortInfo';
+import { MapPinIcon, ClockIcon } from '../components/Icons';
 
 export default function Sightseeing() {
   const sights = [
@@ -74,8 +75,8 @@ export default function Sightseeing() {
                     {sight.title}
                   </h2>
                   <div className="meta" style={{ marginBottom: '10px' }}>
-                    <span>📍 {sight.location}</span>
-                    <span>🕐 {sight.duration}</span>
+                    <span><MapPinIcon size={14} /> {sight.location}</span>
+                    <span><ClockIcon size={14} /> {sight.duration}</span>
                   </div>
                   <p>{sight.desc}</p>
                   <Link to="/contact" className="plan-btn btn-hover">Plan Visit & Stay</Link>

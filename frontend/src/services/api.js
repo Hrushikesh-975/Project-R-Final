@@ -114,10 +114,50 @@ export async function updateStayBookingStatus(id, status) {
   });
 }
 
+export async function updateStayBookingDetails(id, payload) {
+  return adminFetch(`/api/stay-bookings/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function deleteStayBooking(id) {
+  return adminFetch(`/api/stay-bookings/${id}`, {
+    method: 'DELETE'
+  });
+}
+
+export async function createAdminStayBooking(payload) {
+  return adminFetch('/api/admin/stay-bookings', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
 export async function updateEventBookingStatus(id, status) {
   return adminFetch(`/api/event-bookings/${id}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ status })
+  });
+}
+
+export async function updateEventBookingDetails(id, payload) {
+  return adminFetch(`/api/event-bookings/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function deleteEventBooking(id) {
+  return adminFetch(`/api/event-bookings/${id}`, {
+    method: 'DELETE'
+  });
+}
+
+export async function createAdminEventBooking(payload) {
+  return adminFetch('/api/admin/event-bookings', {
+    method: 'POST',
+    body: JSON.stringify(payload)
   });
 }
 

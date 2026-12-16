@@ -43,6 +43,8 @@ export default function BookingModal({ isOpen, onClose, selectedRoom = '' }) {
           width: '100%',
           maxHeight: '90vh',
           overflowY: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          background: 'var(--cream)',
           borderRadius: '30px',
           boxShadow: '0 25px 50px rgba(0,0,0,0.3)'
         }}
@@ -52,15 +54,15 @@ export default function BookingModal({ isOpen, onClose, selectedRoom = '' }) {
           aria-label="Close booking form"
           style={{
             position: 'absolute',
-            top: '16px',
-            right: '16px',
+            top: '14px',
+            right: '14px',
             zIndex: 10,
             background: 'rgba(0, 0, 0, 0.08)',
             border: 'none',
             borderRadius: '50%',
-            width: '36px',
-            height: '36px',
-            fontSize: '1.25rem',
+            width: '40px',
+            height: '40px',
+            fontSize: '1.35rem',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -71,7 +73,7 @@ export default function BookingModal({ isOpen, onClose, selectedRoom = '' }) {
           &times;
         </button>
 
-        <div style={{ padding: '10px 0' }}>
+        <div style={{ padding: '18px 0 6px' }}>
           <div style={{ textAlign: 'center', marginBottom: '12px', padding: '0 20px' }}>
             <span style={{ color: 'var(--gold)', letterSpacing: '2px', textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 700 }}>
               Ajara Nisarga Resort
