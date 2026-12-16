@@ -63,15 +63,20 @@ export default function Contact() {
               <div className="contact-info-item" style={{ display: 'flex', gap: '15px', alignItems: 'flex-start', background: '#fff', padding: '18px', borderRadius: '20px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                 <div className="ci-icon" aria-hidden="true">📞</div>
                 <div>
-                  <h3 style={{ margin: 0, color: 'var(--forest)', fontSize: '1rem' }}>Phone, WhatsApp &amp; Email</h3>
+                  <h3 style={{ margin: 0, color: 'var(--forest)', fontSize: '1rem' }}>Phone, WhatsApp, Email &amp; Instagram</h3>
                   <p style={{ margin: '6px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
                     Phone: <a href={`tel:${resortInfo.phoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
+                    {' / '}
+                    <a href={`tel:${resortInfo.secondaryPhoneRaw}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.secondaryPhone}</a>
                   </p>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
                     WhatsApp: <a href={`https://wa.me/${resortInfo.whatsappNumber}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.phone}</a>
                   </p>
                   <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
                     Email: <a href={`mailto:${resortInfo.email}`} style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.email}</a>
+                  </p>
+                  <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
+                    Instagram: <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--forest)', fontWeight: 600 }}>{resortInfo.instagramHandle}</a>
                   </p>
                 </div>
               </div>

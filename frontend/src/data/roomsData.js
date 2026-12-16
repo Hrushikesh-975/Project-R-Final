@@ -8,7 +8,7 @@ export const roomsData = [
     priceUnit: '/ night',
     capacity: '2 Guests',
     maxGuests: 2,
-    image: 'https://images.pexels.com/photos/210604/pexels-photo-210604.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    image: '/resort-garden-pathway.jpeg',
     description: 'Cozy and tranquil cottage surrounded by lush garden greenery. Enjoy quiet morning tea from your private sit-out balcony.',
     amenities: [
       'King Size Bed',
@@ -28,7 +28,7 @@ export const roomsData = [
     priceUnit: '/ night',
     capacity: '3-4 Guests',
     maxGuests: 4,
-    image: 'https://images.pexels.com/photos/1571459/pexels-photo-1571459.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    image: '/resort-cottage-courtyard.jpeg',
     description: 'Spacious cottage designed for family comfort. Features ample seating, nature views, and modern amenities in a natural setting.',
     amenities: [
       '2 Double Beds',

@@ -132,6 +132,7 @@ export default function Layout({ children }) {
             <Link to="/review">Reviews</Link>
             <Link to="/natureimpact">Nature Impact</Link>
             <Link to="/contact">Contact</Link>
+            <a href={resortInfo.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ({resortInfo.instagramHandle})</a>
             <Link to="/admin" style={{ opacity: 0.6 }}>Admin Login</Link>
           </div>
 

@@ -52,10 +52,10 @@ export default function About() {
                   muted 
                   loop 
                   playsInline 
-                  poster="https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=600&q=80"
+                  poster="/resort-cottage-courtyard.jpeg"
                   style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                 >
-                  <source src="resort2.mp4" type="video/mp4" />
+                  <source src="/resort2.mp4" type="video/mp4" />
                   Your browser does not support HTML video.
                 </video>
               </div>
