@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import RouteAnimations from './RouteAnimations';
-import { resortInfo } from '../data/resortInfo';
 import BookingModal from './BookingModal';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveMediaUrl } from '../services/api';
 import {
   HomeIcon,
   LeafIcon,
@@ -30,6 +31,7 @@ const mobileNavItems = [
 ];
 
 export default function Layout({ children }) {
+  const { settings: resortInfo } = useSiteConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
@@ -78,36 +80,47 @@ export default function Layout({ children }) {
       {/* ===== NAVBAR ===== */}
       <nav className={`navbar ${scrolled ? 'scrolled' : ''}`} id="navbar">
         <div className="container inner">
-          <Link to="/" className="logo" aria-label="Ajara Nisarga Resort Home">
-            <svg className="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--gold)' }}>
-              <path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 17 3.5s1.5 2.5 1.5 7a7 7 0 0 1-7.5 9.5Z" />
-              <path d="M11.5 13.5c3-1 5-3.5 6-7" />
-            </svg>
+          <Link to="/" className="logo" aria-label={`${resortInfo.name} Home`}>
+            <span className="logo-badge" aria-hidden="true">
+              {resortInfo.logoUrl ? (
+                <img
+                  src={resolveMediaUrl(resortInfo.logoUrl)}
+                  alt={`${resortInfo.name} logo`}
+                  style={{ width: '100%', height: '100%', borderRadius: '8px', objectFit: 'cover' }}
+                />
+              ) : (
+                <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--gold)' }}>
+                  <path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 17 3.5s1.5 2.5 1.5 7a7 7 0 0 1-7.5 9.5Z" />
+                  <path d="M11.5 13.5c3-1 5-3.5 6-7" />
+                </svg>
+              )}
+            </span>
             <span className="logo-text">
               <span className="text-gradient-gold">{resortInfo.name}</span>
             </span>
           </Link>
-          
+
           <div className="nav-links">
             <Link to="/" className={pathname === '/' ? 'active' : ''}>Home</Link>
             <Link to="/about" className={pathname === '/about' ? 'active' : ''}>About</Link>
             <Link to="/stay" className={pathname === '/stay' ? 'active' : ''}>Stay</Link>
-            <Link to="/activities" className={pathname === '/activities' ? 'active' : ''}>Things To Do</Link>
+            <Link to="/activities" className={pathname === '/activities' ? 'active' : ''}>Activities</Link>
             <Link to="/gallery" className={pathname === '/gallery' ? 'active' : ''}>Gallery</Link>
             <Link to="/sightseeing" className={pathname === '/sightseeing' ? 'active' : ''}>Sightseeing</Link>
             <Link to="/review" className={pathname === '/review' ? 'active' : ''}>Reviews</Link>
             <Link to="/contact" className={pathname === '/contact' ? 'active' : ''}>Contact</Link>
 
-            <button 
-              onClick={() => setIsBookingModalOpen(true)} 
-              className="book-btn btn-hover"
-              style={{ border: 'none', cursor: 'pointer' }}
-            >
-              Book Stay
-            </button>
-            <Link to="/bookevent" className="book-btn btn-hover" style={{ background: 'var(--gold)', color: 'var(--forest-dark)' }}>
-              Book Event
-            </Link>
+            <div className="nav-actions">
+              <button
+                onClick={() => setIsBookingModalOpen(true)}
+                className="book-btn book-btn-stay btn-hover"
+              >
+                Book Stay
+              </button>
+              <Link to="/bookevent" className="book-btn book-btn-event btn-hover">
+                Book Event
+              </Link>
+            </div>
           </div>
 
           <button

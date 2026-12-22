@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { eventsData } from '../data/eventsData';
 import { resortInfo } from '../data/resortInfo';
 import { createEventBooking } from '../services/api';
+import PhoneInput from '../components/PhoneInput';
 
 function isValidIndianPhone(value) {
   const digits = String(value || '').replace(/\D/g, '');
@@ -42,7 +43,7 @@ export default function BookEvent() {
     const trimmedMessage = message.trim();
 
     if (trimmedName.length < 2) return setErrorMsg('Please enter your full name.');
-    if (!isValidIndianPhone(trimmedPhone)) return setErrorMsg('Please enter a valid Indian WhatsApp/mobile number.');
+    if (!isValidIndianPhone(trimmedPhone)) return setErrorMsg('Please enter a valid 10-digit Indian WhatsApp/mobile number.');
     if (!isValidEmail(trimmedEmail)) return setErrorMsg('Please enter a valid email address or leave it blank.');
     if (!eventDate || eventDate < todayStr) return setErrorMsg('Please select a valid upcoming event date.');
 
@@ -67,7 +68,7 @@ export default function BookEvent() {
         `I would like to enquire about an event/package:\n\n` +
         `Event Ref: ${result.bookingReference || 'Pending'}\n` +
         `Name: ${trimmedName}\n` +
-        `Phone: ${trimmedPhone}\n` +
+        `Phone: +91 ${trimmedPhone}\n` +
         `Occasion: ${eventType}\n` +
         `Preferred Date: ${eventDate}\n` +
         `Expected Guests: ${expectedGuests}\n` +
@@ -181,7 +182,7 @@ export default function BookEvent() {
                 </div>
                 <div className="input-group">
                   <label htmlFor="event-phone">WhatsApp / Mobile *</label>
-                  <input id="event-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" autoComplete="tel" required />
+                  <PhoneInput id="event-phone" value={phone} onChange={setPhone} required />
                 </div>
                 <div className="input-group">
                   <label htmlFor="event-email">Email (optional)</label>
