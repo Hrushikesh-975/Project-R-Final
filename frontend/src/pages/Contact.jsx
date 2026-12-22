@@ -1,28 +1,69 @@
 /* Contact page */
+import { useState } from 'react';
 import BookingForm from '../components/BookingForm';
-import { resortInfo } from '../data/resortInfo';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { createGeneralEnquiry } from '../services/api';
+import PhoneInput from '../components/PhoneInput';
 import { MapPinIcon, PhoneIcon, ClockIcon } from '../components/Icons';
 
-const faqs = [
-  {
-    q: 'Is online booking an instant confirmation?',
-    a: 'No. Submitting the form sends a stay enquiry to the resort. Our team will contact you to confirm availability, pricing, and next steps.'
-  },
-  {
-    q: 'What are the check-in and check-out timings?',
-    a: `Check-in is at ${resortInfo.checkIn} and check-out is at ${resortInfo.checkOut}. Early check-in or late check-out is subject to availability.`
-  },
-  {
-    q: 'How can I reach the resort quickly?',
-    a: 'You can call or WhatsApp us directly using the contact details on this page. For directions, use the Google Maps button.'
-  },
-  {
-    q: 'Do you host events and group outings?',
-    a: 'Yes, we accept enquiries for destination weddings, birthdays, anniversaries, corporate retreats, and one-day picnics. Use the Event Booking page to share your requirements.'
-  }
-];
-
 export default function Contact() {
+  const { settings: resortInfo } = useSiteConfig();
+  const [formMode, setFormMode] = useState('stay'); // 'stay' | 'enquiry'
+  const [eqName, setEqName] = useState('');
+  const [eqPhone, setEqPhone] = useState('');
+  const [eqEmail, setEqEmail] = useState('');
+  const [eqSubject, setEqSubject] = useState('General Resort Enquiry');
+  const [eqMessage, setEqMessage] = useState('');
+  const [eqLoading, setEqLoading] = useState(false);
+  const [eqError, setEqError] = useState('');
+  const [eqSuccess, setEqSuccess] = useState(false);
+
+  const faqs = [
+    {
+      q: 'Is online booking an instant confirmation?',
+      a: 'No. Submitting the form sends a stay enquiry to the resort. Our team will contact you to confirm availability, pricing, and next steps.'
+    },
+    {
+      q: 'What are the check-in and check-out timings?',
+      a: `Check-in is at ${resortInfo.checkIn} and check-out is at ${resortInfo.checkOut}. Early check-in or late check-out is subject to availability.`
+    },
+    {
+      q: 'How can I reach the resort quickly?',
+      a: 'You can call or WhatsApp us directly using the contact details on this page. For directions, use the Google Maps button.'
+    },
+    {
+      q: 'Do you host events and group outings?',
+      a: 'Yes, we accept enquiries for destination weddings, birthdays, anniversaries, corporate retreats, and one-day picnics. Use the Event Booking page to share your requirements.'
+    }
+  ];
+
+  const handleEnquirySubmit = async (e) => {
+    e.preventDefault();
+    setEqError('');
+    if (!/^[6-9]\d{9}$/.test(eqPhone)) {
+      setEqError('Please enter a valid 10-digit Indian WhatsApp/mobile number.');
+      return;
+    }
+    setEqLoading(true);
+    try {
+      await createGeneralEnquiry({
+        name: eqName.trim(),
+        phone: eqPhone,
+        email: eqEmail.trim(),
+        subject: eqSubject.trim(),
+        message: eqMessage.trim()
+      });
+      setEqSuccess(true);
+      setEqName('');
+      setEqPhone('');
+      setEqEmail('');
+      setEqMessage('');
+    } catch (err) {
+      setEqError(err.message || 'Unable to submit enquiry.');
+    } finally {
+      setEqLoading(false);
+    }
+  };
   return (
     <main style={{ paddingTop: '80px' }}>
       <section id="contact" className="section-padding bg-section-fade">
@@ -39,10 +80,81 @@ export default function Contact() {
 
           <div className="contact-grid fade-up" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem', alignItems: 'start' }}>
             <div>
-              <h2 style={{ fontSize: '1.3rem', color: 'var(--forest)', marginBottom: '15px', fontFamily: "'Playfair Display', serif" }}>
-                Send a Stay Enquiry
-              </h2>
-              <BookingForm />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '15px' }}>
+                <h2 style={{ fontSize: '1.3rem', color: 'var(--forest)', margin: 0, fontFamily: "'Playfair Display', serif" }}>
+                  {formMode === 'stay' ? 'Send a Stay Enquiry' : 'Send a General Message'}
+                </h2>
+                <div style={{ display: 'inline-flex', background: '#e8efe8', padding: '3px', borderRadius: '50px' }}>
+                  <button
+                    type="button"
+                    onClick={() => { setFormMode('stay'); setEqSuccess(false); }}
+                    style={{
+                      padding: '6px 14px', borderRadius: '50px', fontSize: '0.78rem', fontWeight: 700,
+                      background: formMode === 'stay' ? 'var(--forest)' : 'transparent',
+                      color: formMode === 'stay' ? '#fff' : 'var(--forest)'
+                    }}
+                  >
+                    Stay Dates
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setFormMode('enquiry'); setEqSuccess(false); }}
+                    style={{
+                      padding: '6px 14px', borderRadius: '50px', fontSize: '0.78rem', fontWeight: 700,
+                      background: formMode === 'enquiry' ? 'var(--forest)' : 'transparent',
+                      color: formMode === 'enquiry' ? '#fff' : 'var(--forest)'
+                    }}
+                  >
+                    General Enquiry
+                  </button>
+                </div>
+              </div>
+              {formMode === 'stay' ? (
+                <BookingForm />
+              ) : eqSuccess ? (
+                <div style={{ background: '#fff', padding: '30px', borderRadius: '24px', border: '2px solid var(--forest)', textAlign: 'center' }}>
+                  <h3 style={{ color: 'var(--forest)', marginBottom: '8px' }}>Enquiry Sent!</h3>
+                  <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '16px' }}>
+                    Thank you for reaching out. Our resort team will contact you shortly.
+                  </p>
+                  <button type="button" onClick={() => setEqSuccess(false)} className="outline-btn">
+                    Send Another Enquiry
+                  </button>
+                </div>
+              ) : (
+                <form className="contact-form" onSubmit={handleEnquirySubmit} style={{ background: '#fff', padding: '30px', borderRadius: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
+                  {eqError && (
+                    <div role="alert" style={{ background: '#ffebee', color: '#c62828', padding: '10px 14px', borderRadius: '10px', fontSize: '0.88rem', marginBottom: '1rem' }}>
+                      {eqError}
+                    </div>
+                  )}
+                  <div className="field" style={{ marginBottom: '1rem' }}>
+                    <label htmlFor="eq-name">Full Name *</label>
+                    <input id="eq-name" type="text" required value={eqName} onChange={(e) => setEqName(e.target.value)} placeholder="Your name" />
+                  </div>
+                  <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '1rem' }}>
+                    <div className="field">
+                      <label htmlFor="eq-phone">Phone / WhatsApp *</label>
+                      <PhoneInput id="eq-phone" value={eqPhone} onChange={setEqPhone} required />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="eq-email">Email (optional)</label>
+                      <input id="eq-email" type="email" value={eqEmail} onChange={(e) => setEqEmail(e.target.value)} placeholder="you@example.com" />
+                    </div>
+                  </div>
+                  <div className="field" style={{ marginBottom: '1rem' }}>
+                    <label htmlFor="eq-subject">Topic</label>
+                    <input id="eq-subject" type="text" value={eqSubject} onChange={(e) => setEqSubject(e.target.value)} />
+                  </div>
+                  <div className="field" style={{ marginBottom: '1.25rem' }}>
+                    <label htmlFor="eq-message">Your Message *</label>
+                    <textarea id="eq-message" rows="4" required value={eqMessage} onChange={(e) => setEqMessage(e.target.value)} placeholder="Ask about tariffs, food packages, group outings, or directions..." />
+                  </div>
+                  <button type="submit" disabled={eqLoading} className="submit-btn btn-hover">
+                    {eqLoading ? 'Sending...' : 'Send Enquiry'}
+                  </button>
+                </form>
+              )}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
