@@ -1,30 +1,24 @@
 import { useMemo, useState } from 'react';
 import Lightbox from '../components/Lightbox';
-
-const images = [
-  { src: '/resort3.jpeg', alt: 'Ajara Nisarga Resort swimming pool and veranda', category: 'Resort' },
-  { src: '/resort-cottage-courtyard.jpeg', alt: 'Red laterite cottage veranda under green tree canopy at Ajara Nisarga Resort', category: 'Cottages' },
-  { src: '/resort-garden-pathway.jpeg', alt: 'Landscaped garden pathway leading to cottages at Ajara Nisarga Resort', category: 'Nature' },
-  { src: '/resort-entrance.jpeg', alt: 'Palm-lined entrance gate of Ajara Nisarga Resort', category: 'Resort' },
-  { src: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=1200&q=80', alt: 'Cozy cottage interior and sit-out inspiration', category: 'Cottages' },
-  { src: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&q=80', alt: 'Evening campfire ambience at a nature stay', category: 'Activities' },
-  { src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80', alt: 'Misty greenery and natural surroundings', category: 'Nature' },
-  { src: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&q=80', alt: 'Swimming pool relaxation area', category: 'Swimming Pool' },
-  { src: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80', alt: 'Home-style meal presentation', category: 'Food' },
-  { src: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1200&q=80', alt: 'Comfortable room and stay setting', category: 'Cottages' },
-  { src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80', alt: 'Outdoor activity and scenic landscape', category: 'Activities' }
-];
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveMediaUrl } from '../services/api';
 
 const categories = ['All', 'Resort', 'Cottages', 'Nature', 'Swimming Pool', 'Activities', 'Food'];
 
 export default function Gallery() {
+  const { gallery } = useSiteConfig();
   const [activeCategory, setActiveCategory] = useState('All');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const resolvedImages = useMemo(
+    () => gallery.map((img) => ({ ...img, src: resolveMediaUrl(img.src) })),
+    [gallery]
+  );
+
   const filteredImages = useMemo(() => (
-    activeCategory === 'All' ? images : images.filter((img) => img.category === activeCategory)
-  ), [activeCategory]);
+    activeCategory === 'All' ? resolvedImages : resolvedImages.filter((img) => img.category === activeCategory)
+  ), [activeCategory, resolvedImages]);
 
   const openLightbox = (index) => {
     setCurrentIndex(index);

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { roomsData } from '../data/roomsData';
-import { resortInfo } from '../data/resortInfo';
 import BookingModal from '../components/BookingModal';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveMediaUrl } from '../services/api';
 import { UsersIcon, ClockIcon, IdCardIcon, UtensilsIcon, BanIcon } from '../components/Icons';
 
 export default function Stay() {
+  const { rooms: roomsData, settings: resortInfo, offers } = useSiteConfig();
   const [selectedRoomModal, setSelectedRoomModal] = useState(null);
 
   const handleEnquireRoom = (roomName) => {
@@ -31,7 +32,7 @@ export default function Stay() {
                 <div style={{ position: 'relative', overflow: 'hidden', height: '240px' }}>
                   <img 
                     className="room-img-top" 
-                    src={room.image} 
+                    src={resolveMediaUrl(room.image)} 
                     alt={room.name} 
                     loading="lazy"
                     style={{ objectPosition: 'center top' }}
@@ -80,7 +81,12 @@ export default function Stay() {
 
                   <div className="room-card-footer">
                     <div className="room-card-price">
-                      From <span style={{ color: 'var(--forest)', fontSize: '1.2rem', fontWeight: 700 }}>{room.currency} {room.price.toLocaleString('en-IN')}</span> {room.priceUnit}
+                      From <span style={{ color: 'var(--forest)', fontSize: '1.2rem', fontWeight: 700 }}>{room.currency} {Number(room.price).toLocaleString('en-IN')}</span> {room.priceUnit}
+                      {Number(room.weekend_price) > 0 && Number(room.weekend_price) !== Number(room.price) && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                          Weekend: {room.currency}{Number(room.weekend_price).toLocaleString('en-IN')}{room.priceUnit}
+                        </div>
+                      )}
                     </div>
                     <button 
                       className="btn-pill-enquire btn-hover"
@@ -93,6 +99,28 @@ export default function Stay() {
               </article>
             ))}
           </div>
+
+          {offers.length > 0 && (
+            <div style={{ marginBottom: '3rem' }}>
+              <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+                <p className="section-tag">Special Offers</p>
+                <h2 className="section-title" style={{ fontFamily: "'Playfair Display', serif", fontSize: 'clamp(1.4rem, 4vw, 2rem)' }}>Packages &amp; Seasonal Deals</h2>
+              </div>
+              <div className="card-grid cols-3">
+                {offers.map((offer) => (
+                  <div key={offer.id} className="icon-card" style={{ textAlign: 'left', background: '#fff' }}>
+                    {offer.discount_text && (
+                      <span style={{ display: 'inline-block', background: 'var(--gold)', color: 'var(--forest-dark)', fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: '50px', marginBottom: '6px' }}>
+                        {offer.discount_text}
+                      </span>
+                    )}
+                    <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '4px' }}>{offer.title}</h3>
+                    {offer.description && <p style={{ fontSize: '0.82rem', lineHeight: 1.5 }}>{offer.description}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* ===== HOUSE RULES & STAY POLICIES ===== */}
           <section style={{ background: 'var(--cream)', borderRadius: '24px', padding: '2.25rem 1.25rem', border: '1px solid var(--border)' }}>
@@ -113,8 +141,8 @@ export default function Stay() {
 
               <div className="icon-card" style={{ textAlign: 'left', padding: '1.35rem', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                 <div className="icon-circle" style={{ margin: '0 0 0.9rem 0' }}><IdCardIcon size={20} /></div>
-                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>ID Requirement</h3>
-                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>Valid Government ID (Aadhaar/Passport/Driving License) required for all adult guests.</p>
+                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>Booking Policy</h3>
+                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>{resortInfo.bookingPolicy || 'Valid Government ID (Aadhaar/Passport/Driving License) required for all adult guests.'}</p>
               </div>
 
               <div className="icon-card" style={{ textAlign: 'left', padding: '1.35rem', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
@@ -125,8 +153,8 @@ export default function Stay() {
 
               <div className="icon-card" style={{ textAlign: 'left', padding: '1.35rem', background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                 <div className="icon-circle" style={{ margin: '0 0 0.9rem 0' }}><BanIcon size={20} /></div>
-                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>Eco Guidelines</h3>
-                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>Strictly no smoking inside rooms. Please help us maintain 100% clean nature.</p>
+                <h3 style={{ fontSize: '1rem', color: 'var(--forest)', marginBottom: '0.45rem', lineHeight: 1.3 }}>Cancellation Policy</h3>
+                <p style={{ fontSize: '0.82rem', lineHeight: 1.6, margin: 0 }}>{resortInfo.cancellationPolicy || 'Strictly no smoking inside rooms. Please help us maintain 100% clean nature.'}</p>
               </div>
             </div>
           </section>

@@ -1,10 +1,11 @@
 /* About page */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { resortInfo } from '../data/resortInfo';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { LeafIcon, MountainIcon, HomeIcon, UtensilsIcon, WavesIcon, FlameIcon, CloudRainIcon, PlayIcon } from '../components/Icons';
 
 export default function About() {
+  const { settings: resortInfo, about } = useSiteConfig();
   const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
@@ -28,10 +29,10 @@ export default function About() {
         <div className="container" style={{ textAlign: 'center' }}>
           <p className="section-tag fade-up">Our Story</p>
           <h1 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>
-            About {resortInfo.name}
+            {about.storyTitle || `About ${resortInfo.name}`}
           </h1>
           <p className="about-text fade-up" style={{ maxWidth: '800px', margin: '0 auto', fontSize: '0.95rem', lineHeight: '1.7' }}>
-            {resortInfo.name} is located near Parewadi and Pethewadi in Ajara, Maharashtra, offering a peaceful and comfortable stay surrounded by lush greenery, hills, and fresh mountain air. Away from city noise, our resort is an ideal retreat to relax and reconnect with nature.
+            {about.storyDescription}
           </p>
 
           <div className="card-grid cols-4 fade-up" style={{ marginTop: '2.5rem' }}>
@@ -143,24 +144,20 @@ export default function About() {
                 Nature Experience
               </p>
               <h2 className="section-title" style={{ fontFamily: "'Playfair Display', serif", fontSize: 'clamp(1.85rem, 5vw, 2.8rem)', color: 'var(--forest)', marginBottom: '16px' }}>
-                Experience Wild Serene Beauty
+                {about.tourTitle}
               </h2>
               <p style={{ color: 'var(--muted)', lineHeight: 1.75, marginBottom: '20px', fontSize: '0.98rem', maxWidth: '520px' }}>
-                Enjoy a comfortable stay at {resortInfo.name} with peaceful surroundings, nature views, campfire evenings, and swimming pool enjoyment.
+                {about.tourDescription}
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px', maxWidth: '460px', marginBottom: '24px' }}>
-                <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--forest)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <WavesIcon size={16} /> Swimming Pool
-                </div>
-                <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--forest)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <FlameIcon size={16} /> Evening Campfire
-                </div>
-                <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--forest)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <CloudRainIcon size={16} /> Rain Dance Setup
-                </div>
-                <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--forest)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <UtensilsIcon size={16} /> Home-Cooked Meals
-                </div>
+                {(about.facilities && about.facilities.length > 0 ? about.facilities : ['Swimming Pool', 'Evening Campfire', 'Rain Dance Setup', 'Home-Cooked Meals']).map((facility, idx) => {
+                  const IconComp = [WavesIcon, FlameIcon, CloudRainIcon, UtensilsIcon][idx % 4];
+                  return (
+                    <div key={`${facility}-${idx}`} style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--forest)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <IconComp size={16} /> {facility}
+                    </div>
+                  );
+                })}
               </div>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <Link to="/contact" className="primary-btn btn-hover">

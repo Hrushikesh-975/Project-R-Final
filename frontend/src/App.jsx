@@ -1,7 +1,8 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
+import { SiteConfigProvider } from './context/SiteConfigContext';
 
 // Lazy loaded page components
 const Home = lazy(() => import('./pages/Home'));
@@ -35,32 +36,47 @@ function PageLoader() {
   );
 }
 
+function AppShell() {
+  const { pathname } = useLocation();
+  const isAdminArea = pathname.startsWith('/admin');
+
+  const routes = (
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/activities" element={<Activities />} />
+        <Route path="/stay" element={<Stay />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/sightseeing" element={<Sightseeing />} />
+        <Route path="/review" element={<Review />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/bookevent" element={<BookEvent />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/choose" element={<Choose />} />
+        <Route path="/natureimpact" element={<NatureImpact />} />
+        {/* Catch-all 404 Route */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
+
+  if (isAdminArea) {
+    return routes;
+  }
+
+  return <Layout>{routes}</Layout>;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
-      <Router>
-        <Layout>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/activities" element={<Activities />} />
-              <Route path="/stay" element={<Stay />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/sightseeing" element={<Sightseeing />} />
-              <Route path="/review" element={<Review />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/bookevent" element={<BookEvent />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/choose" element={<Choose />} />
-              <Route path="/natureimpact" element={<NatureImpact />} />
-              {/* Catch-all 404 Route */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </Layout>
-      </Router>
+      <SiteConfigProvider>
+        <Router>
+          <AppShell />
+        </Router>
+      </SiteConfigProvider>
     </ErrorBoundary>
   );
 }

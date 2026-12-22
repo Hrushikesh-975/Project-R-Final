@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { roomsData } from '../data/roomsData';
-import { resortInfo } from '../data/resortInfo';
-import { createStayBooking } from '../services/api';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { checkPublicAvailability, createStayBooking } from '../services/api';
+import PhoneInput from './PhoneInput';
 
 function getTodayStr() {
   return new Date().toISOString().split('T')[0];
@@ -21,6 +21,7 @@ function isValidEmail(value) {
 }
 
 export default function BookingForm({ initialRoom = '', onSuccess }) {
+  const { rooms: roomsData, settings: resortInfo } = useSiteConfig();
   const [todayStr] = useState(getTodayStr);
   const [tomorrowStr, setTomorrowStr] = useState(getTomorrowStr);
 
@@ -30,8 +31,9 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
   const [checkIn, setCheckIn] = useState(todayStr);
   const [checkOut, setCheckOut] = useState(tomorrowStr);
   const [guests, setGuests] = useState('2');
-  const [selectedRoom, setSelectedRoom] = useState(initialRoom || 'Garden View Cottage');
+  const [selectedRoom, setSelectedRoom] = useState(initialRoom || (roomsData[0]?.name || 'Garden View Cottage'));
   const [message, setMessage] = useState('');
+  const [availabilityMap, setAvailabilityMap] = useState({});
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -43,6 +45,21 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
       setSelectedRoom(initialRoom);
     }
   }, [initialRoom]);
+
+  useEffect(() => {
+    let active = true;
+    if (checkIn && checkOut && checkOut > checkIn) {
+      checkPublicAvailability(checkIn, checkOut)
+        .then((res) => {
+          if (!active || !Array.isArray(res.rooms)) return;
+          const nextMap = {};
+          res.rooms.forEach((r) => { nextMap[r.name] = r; });
+          setAvailabilityMap(nextMap);
+        })
+        .catch(() => {});
+    }
+    return () => { active = false; };
+  }, [checkIn, checkOut]);
 
   const handleCheckInChange = (e) => {
     const val = e.target.value;
@@ -69,7 +86,7 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
       return;
     }
     if (!isValidIndianPhone(trimmedPhone)) {
-      setErrorMsg('Please enter a valid Indian WhatsApp/mobile number (10 digits, optionally starting with +91).');
+      setErrorMsg('Please enter a valid 10-digit Indian WhatsApp/mobile number.');
       return;
     }
     if (!isValidEmail(trimmedEmail)) {
@@ -111,7 +128,7 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
         `I would like to make a stay enquiry:\n\n` +
         `Booking Ref: ${result.bookingReference || 'Pending'}\n` +
         `Name: ${trimmedName}\n` +
-        `Phone: ${trimmedPhone}\n` +
+        `Phone: +91 ${trimmedPhone}\n` +
         `Accommodation: ${selectedRoom}\n` +
         `Check-in: ${checkIn}\n` +
         `Check-out: ${checkOut}\n` +
@@ -217,7 +234,7 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
       <div className="row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '1rem' }}>
         <div className="field">
           <label htmlFor="stay-phone">WhatsApp / Mobile <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
-          <input id="stay-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" autoComplete="tel" inputMode="tel" required />
+          <PhoneInput id="stay-phone" value={phone} onChange={setPhone} required />
         </div>
         <div className="field">
           <label htmlFor="stay-email">Email (optional)</label>
@@ -251,11 +268,22 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
         <div className="field">
           <label htmlFor="stay-room">Accommodation <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
           <select id="stay-room" value={selectedRoom} onChange={(e) => setSelectedRoom(e.target.value)}>
-            {roomsData.map((rm) => (
-              <option key={rm.id} value={rm.name}>{rm.name} ({rm.currency}{rm.price}/night)</option>
-            ))}
+            {roomsData.map((rm) => {
+              const avail = availabilityMap[rm.name];
+              const statusTag = avail && !avail.available ? ' (Unavailable for dates)' : '';
+              return (
+                <option key={rm.id} value={rm.name} disabled={avail && !avail.available}>
+                  {rm.name} ({rm.currency}{rm.price}/night){statusTag}
+                </option>
+              );
+            })}
             <option value="General Stay Enquiry">General Stay Enquiry</option>
           </select>
+          {availabilityMap[selectedRoom] && !availabilityMap[selectedRoom].available && (
+            <div style={{ fontSize: '0.78rem', color: '#c62828', marginTop: '4px' }}>
+              {availabilityMap[selectedRoom].reason}
+            </div>
+          )}
         </div>
       </div>
 
