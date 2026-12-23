@@ -404,3 +404,26 @@ export async function updateAdminReview(id, payload) {
 export async function deleteAdminReview(id) {
   return adminFetch(`/api/admin/reviews/${id}`, { method: 'DELETE' });
 }
+
+// Admin notifications (email / phone push)
+export async function getAdminNotificationStatus() {
+  return adminFetch('/api/admin/notifications/status', { method: 'GET' });
+}
+
+export async function sendAdminTestNotification() {
+  return adminFetch('/api/admin/notifications/test', { method: 'POST' });
+}
+
+export async function subscribeAdminPush(subscription) {
+  return adminFetch('/api/admin/push/subscribe', {
+    method: 'POST',
+    body: JSON.stringify(subscription)
+  });
+}
+
+export async function unsubscribeAdminPush(endpoint) {
+  return adminFetch('/api/admin/push/unsubscribe', {
+    method: 'POST',
+    body: JSON.stringify({ endpoint })
+  });
+}

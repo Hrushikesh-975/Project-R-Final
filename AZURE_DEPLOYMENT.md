@@ -48,8 +48,17 @@ In **App Service > Configuration > Application settings**, set:
 | `ADMIN_PASSWORD_HASH` | **Required in production** (bcrypt hash) |
 | `SESSION_SECRET` | Long random secret value |
 | `DATABASE_PATH` | Persistent path, e.g. `/home/data/bookings.db` |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Optional fixed keys for browser phone push; generated automatically and stored in SQLite if omitted |
+| `SMTP_HOST` | Optional email alerts, e.g. `smtp.gmail.com` |
+| `SMTP_PORT` | Optional email alerts, `587` (or `465` with `SMTP_SECURE=true`) |
+| `SMTP_USER` | Optional email alerts, sender Gmail/SMTP address |
+| `SMTP_PASS` | Optional email alerts, Gmail App Password (not your normal password) |
+| `ADMIN_NOTIFY_EMAIL` | Optional recipient for admin alerts (defaults to `ADMIN_EMAIL`) |
+| `NTFY_TOPIC` | Optional phone push: private topic from the ntfy app (`https://ntfy.sh`) |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Optional phone push via Telegram bot |
 
 > Do not commit secrets to source control. Use Azure App Settings / Key Vault integration.
+> Free phone push needs no Azure settings: after deploying, open **Admin → Settings** on your phone and click **Enable Phone Notifications**, then **Send Test Notification**. For email/ntfy/Telegram, add the optional variables above and restart the App Service.
 
 Generate bcrypt hash locally:
 ```bash

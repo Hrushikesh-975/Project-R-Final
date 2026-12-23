@@ -11,6 +11,8 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const db = require('./database');
 const { authenticateAdmin, requireAdminAuth, logoutToken, changeAdminPassword } = require('./authMiddleware');
+const { notifyNewInquiry, getNotificationStatus, sendTestNotification } = require('./notifications');
+const push = require('./push');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -550,6 +552,20 @@ app.post('/api/book-stay', bookingLimiter, async (req, res) => {
     ];
 
     const created = await insertWithUniqueRef('stay_bookings', columns, values, 0, 'ANR-S');
+
+    notifyNewInquiry('New Stay Enquiry', [
+      ['Reference', created.bookingReference],
+      ['Name', name],
+      ['Phone / WhatsApp', `+${normalizedPhone}`],
+      ['Email', email],
+      ['Check-in', checkInStr],
+      ['Check-out', checkOutStr],
+      ['Accommodation', room ? room.name : (roomName || 'General Stay')],
+      ['Guests', String(guestsNum)],
+      ['Estimated total', `INR ${Number(estimatedTotal || 0).toLocaleString('en-IN')}`],
+      ['Special request', message]
+    ], { reference: created.bookingReference, name, replyTo: email });
+
     res.status(201).json({
       success: true,
       id: created.id,
@@ -608,6 +624,21 @@ app.post('/api/book-event', bookingLimiter, async (req, res) => {
     ];
 
     const created = await insertWithUniqueRef('event_bookings', columns, values, 0, 'ANR-E');
+
+    notifyNewInquiry('New Event Enquiry', [
+      ['Reference', created.bookingReference],
+      ['Name', name],
+      ['Phone / WhatsApp', `+${normalizedPhone}`],
+      ['Email', email],
+      ['Event type', eventType],
+      ['Preferred date', eventDateStr],
+      ['Expected guests', expectedGuests],
+      ['Accommodation required', accommodationReq],
+      ['Food / catering', foodReq],
+      ['Decoration', decorationReq],
+      ['Notes', message]
+    ], { reference: created.bookingReference, name, replyTo: email });
+
     res.status(201).json({
       success: true,
       id: created.id,
@@ -651,6 +682,18 @@ app.post('/api/enquiries', bookingLimiter, async (req, res) => {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new')`,
       [name, normalizePhone(phone), email, subject, message, preferredDate, roomName, guests]
     );
+
+    notifyNewInquiry('New General Enquiry', [
+      ['Enquiry number', `#${result.lastID}`],
+      ['Name', name],
+      ['Phone / WhatsApp', `+${normalizePhone(phone)}`],
+      ['Email', email],
+      ['Topic', subject],
+      ['Preferred date', preferredDate],
+      ['Accommodation', roomName],
+      ['Guests', guests],
+      ['Message', message]
+    ], { reference: `#${result.lastID}`, name, replyTo: email });
 
     res.status(201).json({
       success: true,
@@ -1698,6 +1741,56 @@ app.delete('/api/admin/reviews/:id', requireAdminAuth, async (req, res) => {
   const resDel = await db.runAsync('DELETE FROM guest_reviews WHERE id = ?', [id]);
   if (resDel.changes === 0) return res.status(404).json({ success: false, error: 'Review not found.' });
   res.json({ success: true, message: 'Review deleted.' });
+});
+
+// Admin notification status & test
+app.get('/api/admin/notifications/status', requireAdminAuth, async (req, res) => {
+  try {
+    const status = await getNotificationStatus();
+    res.json({ success: true, ...status });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Unable to read notification status.' });
+  }
+});
+
+// Browser/phone push subscription management (admin-only)
+app.post('/api/admin/push/subscribe', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await push.subscribeAdminPush(req.body || {}, req.headers['user-agent'] || '');
+    const status = await push.getPushStatus();
+    res.status(201).json({ success: true, subscriberCount: result.subscriberCount, push: status });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message || 'Unable to enable phone notifications.' });
+  }
+});
+
+app.post('/api/admin/push/unsubscribe', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await push.unsubscribeAdminPush(req.body?.endpoint);
+    const status = await push.getPushStatus();
+    res.json({ success: true, subscriberCount: result.subscriberCount, push: status });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message || 'Unable to disable phone notifications.' });
+  }
+});
+
+app.post('/api/admin/notifications/test', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await sendTestNotification();
+    const failed = (result.results || [])
+      .filter((r) => !r.skipped && !r.ok)
+      .map((r) => `${r.channel}: ${r.error || 'failed'}`)
+      .join('; ');
+    res.status(result.ok ? 200 : 400).json({
+      success: result.ok,
+      allOk: Boolean(result.allOk),
+      error: result.ok ? undefined : (result.error || failed || 'Test notification could not be delivered. Check server logs for details.'),
+      failed: failed || undefined,
+      results: result.results || []
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Unable to send test notification.' });
+  }
 });
 
 // 404 for API routes
