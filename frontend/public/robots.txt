@@ -3,5 +3,5 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://ajaranisarga.com/sitemap.xml
+Sitemap: https://ajaranisargaresort.tech/sitemap.xml
 
