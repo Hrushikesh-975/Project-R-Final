@@ -181,6 +181,53 @@ function normalizePaymentStatus(status, total = 0, advance = 0) {
   return 'partially_paid';
 }
 
+function getRoomCapacity(room) {
+  const count = parseInt(room?.total_rooms, 10);
+  return Number.isFinite(count) && count > 0 ? count : 1;
+}
+
+async function getRoomOccupancy(roomName, checkIn, checkOut, totalRooms, excludeBookingId = null) {
+  const params = [roomName, checkOut, checkIn];
+  let sql = `
+    SELECT id, booking_reference, name, check_in, check_out, date, status
+    FROM stay_bookings
+    WHERE LOWER(room_name) = LOWER(?)
+      AND status IN ('confirmed', 'checked_in')
+      AND COALESCE(NULLIF(check_in, ''), date) < ?
+      AND COALESCE(NULLIF(check_out, ''), NULLIF(check_in, ''), date) > ?
+  `;
+  if (excludeBookingId) {
+    sql += ' AND id != ?';
+    params.push(excludeBookingId);
+  }
+
+  const overlapping = await db.allAsync(sql, params);
+  const dates = enumerateDates(checkIn, checkOut);
+  let maxOccupied = 0;
+  let fullDate = null;
+  let conflict = null;
+
+  for (const day of dates) {
+    const active = overlapping.filter((b) => {
+      const bIn = b.check_in || b.date || '';
+      const bOut = b.check_out || bIn;
+      return bIn <= day && day < bOut;
+    });
+    if (active.length > maxOccupied) maxOccupied = active.length;
+    if (active.length >= totalRooms && !conflict) {
+      fullDate = day;
+      conflict = active[0];
+    }
+  }
+
+  return {
+    maxOccupied,
+    remaining: Math.max(0, totalRooms - maxOccupied),
+    fullDate,
+    conflict
+  };
+}
+
 async function checkRoomConflict({ roomName, checkIn, checkOut, excludeBookingId = null }) {
   if (!roomName || roomName === 'General Stay' || roomName === 'General Stay Enquiry') {
     return null;
@@ -204,27 +251,22 @@ async function checkRoomConflict({ roomName, checkIn, checkOut, excludeBookingId
     }
   }
 
-  const params = [roomName, checkOut, checkIn];
-  let sql = `
-    SELECT id, booking_reference, name, check_in, check_out, status
-    FROM stay_bookings
-    WHERE LOWER(room_name) = LOWER(?)
-      AND status IN ('confirmed', 'checked_in')
-      AND check_in < ?
-      AND check_out > ?
-  `;
-  if (excludeBookingId) {
-    sql += ' AND id != ?';
-    params.push(excludeBookingId);
-  }
-
-  const conflict = await db.getAsync(sql, params);
-  if (conflict) {
-    const ref = conflict.booking_reference || `ANR-S${conflict.id}`;
+  const totalRooms = getRoomCapacity(room);
+  const stats = await getRoomOccupancy(room.name || roomName, checkIn, checkOut, totalRooms, excludeBookingId);
+  if (stats.remaining <= 0) {
+    const conflict = stats.conflict || {};
+    const ref = conflict.booking_reference || `ANR-S${conflict.id || ''}`;
+    const message = totalRooms === 1
+      ? `${room.name || roomName} is already booked (${ref}: ${conflict.check_in} to ${conflict.check_out}).`
+      : `All ${totalRooms} rooms in ${room.name || roomName} are booked on ${stats.fullDate}.`;
     return {
       reason: 'double_booking',
       conflict,
-      message: `${roomName} is already booked (${ref}: ${conflict.check_in} to ${conflict.check_out}).`
+      totalRooms,
+      bookedCount: stats.maxOccupied,
+      remaining: 0,
+      fullDate: stats.fullDate,
+      message
     };
   }
 
@@ -322,6 +364,8 @@ function formatRoomRow(r) {
     priceUnit: r.price_unit || '/ night',
     capacity: r.capacity || '2 Guests',
     maxGuests: Number(r.max_guests) || 2,
+    total_rooms: getRoomCapacity(r),
+    totalRooms: getRoomCapacity(r),
     amenities: Array.isArray(facilities) ? facilities : [],
     image: r.image_url || '',
     is_active: r.is_active !== 0,
@@ -412,12 +456,20 @@ app.get('/api/public/availability', async (req, res) => {
     const rooms = await db.allAsync('SELECT * FROM rooms WHERE is_active = 1 ORDER BY sort_order ASC, id ASC');
     const results = [];
     for (const r of rooms) {
+      const totalRooms = getRoomCapacity(r);
       const conflict = await checkRoomConflict({ roomName: r.name, checkIn, checkOut });
+      let roomsLeft = 0;
+      if (!conflict) {
+        const stats = await getRoomOccupancy(r.name, checkIn, checkOut, totalRooms);
+        roomsLeft = stats.remaining;
+      }
       results.push({
         id: r.id,
         name: r.name,
         available: !conflict,
         reason: conflict ? conflict.message : null,
+        totalRooms,
+        roomsLeft,
         estimatedTotal: calculateStayAmount(r, checkIn, checkOut)
       });
     }
@@ -1181,6 +1233,8 @@ app.post('/api/admin/rooms', requireAdminAuth, async (req, res) => {
     const price = Math.max(0, Math.round(Number(body.price) || 0));
     const weekendPrice = Math.max(0, Math.round(Number(body.weekend_price) || 0));
     const maxGuests = Math.max(1, parseInt(body.maxGuests || 2, 10));
+    const totalRoomsRaw = body.total_rooms !== undefined ? body.total_rooms : body.totalRooms;
+    const totalRooms = Math.max(1, Math.min(100, parseInt(totalRoomsRaw, 10) || 2));
     const capacity = String(body.capacity || `${maxGuests} Guests`).trim();
     const facilities = Array.isArray(body.amenities)
       ? body.amenities.map((s) => String(s).trim()).filter(Boolean)
@@ -1192,8 +1246,8 @@ app.post('/api/admin/rooms', requireAdminAuth, async (req, res) => {
 
     const maxSort = await db.getAsync('SELECT COALESCE(MAX(sort_order), 0) AS m FROM rooms');
     const result = await db.runAsync(
-      `INSERT INTO rooms (slug, name, subtitle, description, price, weekend_price, capacity, max_guests, facilities_json, image_url, is_active, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO rooms (slug, name, subtitle, description, price, weekend_price, capacity, max_guests, total_rooms, facilities_json, image_url, is_active, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         slug,
         name,
@@ -1203,6 +1257,7 @@ app.post('/api/admin/rooms', requireAdminAuth, async (req, res) => {
         weekendPrice,
         capacity,
         maxGuests,
+        totalRooms,
         JSON.stringify(facilities),
         String(body.image || '').trim(),
         body.is_active === false ? 0 : 1,
@@ -1230,6 +1285,10 @@ app.patch('/api/admin/rooms/:id', requireAdminAuth, async (req, res) => {
     const nextPrice = body.price !== undefined ? Math.max(0, Math.round(Number(body.price) || 0)) : existing.price;
     const nextWeekend = body.weekend_price !== undefined ? Math.max(0, Math.round(Number(body.weekend_price) || 0)) : existing.weekend_price;
     const nextMaxGuests = body.maxGuests !== undefined ? Math.max(1, parseInt(body.maxGuests, 10) || 2) : existing.max_guests;
+    const totalRoomsRaw = body.total_rooms !== undefined ? body.total_rooms : body.totalRooms;
+    const nextTotalRooms = totalRoomsRaw !== undefined
+      ? Math.max(1, Math.min(100, parseInt(totalRoomsRaw, 10) || 1))
+      : getRoomCapacity(existing);
     const nextCapacity = body.capacity !== undefined ? String(body.capacity).trim() : existing.capacity;
     const nextImage = body.image !== undefined ? String(body.image).trim() : existing.image_url;
     const nextActive = body.is_active !== undefined ? (body.is_active ? 1 : 0) : existing.is_active;
@@ -1243,9 +1302,9 @@ app.patch('/api/admin/rooms/:id', requireAdminAuth, async (req, res) => {
     }
 
     await db.runAsync(
-      `UPDATE rooms SET name = ?, subtitle = ?, description = ?, price = ?, weekend_price = ?, capacity = ?, max_guests = ?, facilities_json = ?, image_url = ?, is_active = ?, updated_at = CURRENT_TIMESTAMP
+      `UPDATE rooms SET name = ?, subtitle = ?, description = ?, price = ?, weekend_price = ?, capacity = ?, max_guests = ?, total_rooms = ?, facilities_json = ?, image_url = ?, is_active = ?, updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`,
-      [nextName, nextSubtitle, nextDesc, nextPrice, nextWeekend, nextCapacity, nextMaxGuests, nextFacilities, nextImage, nextActive, id]
+      [nextName, nextSubtitle, nextDesc, nextPrice, nextWeekend, nextCapacity, nextMaxGuests, nextTotalRooms, nextFacilities, nextImage, nextActive, id]
     );
 
     // Keep room name synced on room_blocks if renamed

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { eventsData } from '../data/eventsData';
-import { resortInfo } from '../data/resortInfo';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { createEventBooking } from '../services/api';
 import PhoneInput from '../components/PhoneInput';
+import BookingForm from '../components/BookingForm';
 
 function isValidIndianPhone(value) {
   const digits = String(value || '').replace(/\D/g, '');
@@ -15,8 +16,10 @@ function isValidEmail(value) {
 }
 
 export default function BookEvent() {
+  const { settings: resortInfo } = useSiteConfig();
   const todayStr = new Date().toISOString().split('T')[0];
 
+  const [enquiryMode, setEnquiryMode] = useState('event'); // 'event' | 'stay'
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -114,7 +117,7 @@ export default function BookEvent() {
       <section className="section-padding" style={{ background: 'var(--cream)' }}>
         <div className="container">
           <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <p className="section-tag fade-up">Celebrations & Packages</p>
+            <p className="section-tag fade-up">Celebrations &amp; Packages</p>
             <h1 className="section-title fade-up" style={{ fontFamily: "'Playfair Display', serif" }}>
               Events at Ajara Nisarga Resort
             </h1>
@@ -146,20 +149,48 @@ export default function BookEvent() {
             ))}
           </div>
 
-          <div className="glass-booking-card" style={{ margin: '0 auto', maxWidth: '900px' }}>
-            <div className="event-header">
-              <span className="section-tag">Plan Your Event</span>
-              <h2 style={{ fontFamily: "'Playfair Display', serif", color: 'var(--forest)' }}>Request an Event Quote</h2>
-              <p>Share your event details below. This is an enquiry form; our team will confirm availability, pricing, and arrangements with you.</p>
+          <div className="booking-hub">
+            <div className="booking-hub-head">
+              <span className="section-tag">Plan Your Visit</span>
+              <h2>{enquiryMode === 'event' ? 'Request an Event Quote' : 'Send a Stay Enquiry'}</h2>
+              <p>
+                {enquiryMode === 'event'
+                  ? 'Share your event details below. This is an enquiry form; our team will confirm availability, pricing, and arrangements with you.'
+                  : 'Looking for a cottage stay? Share your dates and preferred accommodation here and our team will confirm availability with you.'}
+              </p>
+              <div className="booking-hub-tabs" role="tablist" aria-label="Enquiry type">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={enquiryMode === 'event'}
+                  className={`booking-hub-tab ${enquiryMode === 'event' ? 'active' : ''}`}
+                  onClick={() => setEnquiryMode('event')}
+                >
+                  Event Enquiry
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={enquiryMode === 'stay'}
+                  className={`booking-hub-tab ${enquiryMode === 'stay' ? 'active' : ''}`}
+                  onClick={() => setEnquiryMode('stay')}
+                >
+                  Stay Enquiry
+                </button>
+              </div>
             </div>
 
-            {bookingSuccess ? (
-              <div style={{ background: '#fff', padding: '35px', borderRadius: '24px', border: '2px solid var(--forest)', textAlign: 'center' }}>
-                <div style={{ width: '60px', height: '60px', background: 'rgba(46, 125, 50, 0.1)', color: 'var(--forest)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', margin: '0 auto 15px' }}>✓</div>
+            {enquiryMode === 'stay' ? (
+              <div className="booking-hub-panel">
+                <BookingForm embedded />
+              </div>
+            ) : bookingSuccess ? (
+              <div className="booking-success-box" style={{ background: 'var(--cream)', padding: '30px', borderRadius: '20px', border: '1px solid var(--border)', textAlign: 'center' }}>
+                <div style={{ width: '60px', height: '60px', background: 'rgba(46, 125, 50, 0.1)', color: 'var(--forest)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', margin: '0 auto 15px' }} aria-hidden="true">✓</div>
                 <h3 style={{ color: 'var(--forest)', fontSize: '1.5rem', marginBottom: '8px' }}>Event Enquiry Submitted</h3>
                 <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '10px' }}>Thank you, <strong>{bookingSuccess.name}</strong>. Your enquiry has been registered.</p>
                 <p style={{ background: '#fff8e1', color: '#6b4f00', padding: '10px 12px', borderRadius: '10px', fontSize: '0.85rem', marginBottom: '15px' }}>Our team must confirm availability and event details before anything is finalized.</p>
-                <div style={{ background: 'var(--cream)', padding: '15px', borderRadius: '15px', margin: '15px 0', textAlign: 'left', fontSize: '0.9rem' }}>
+                <div style={{ background: '#fff', padding: '15px', borderRadius: '15px', margin: '15px 0', textAlign: 'left', fontSize: '0.9rem', border: '1px solid var(--border)' }}>
                   <p style={{ margin: '4px 0' }}><strong>Reference:</strong> <span style={{ color: 'var(--gold)', fontWeight: 700 }}>{bookingSuccess.reference}</span></p>
                   <p style={{ margin: '4px 0' }}><strong>Occasion:</strong> {bookingSuccess.eventType}</p>
                   <p style={{ margin: '4px 0' }}><strong>Date:</strong> {bookingSuccess.eventDate}</p>
@@ -171,65 +202,79 @@ export default function BookEvent() {
                 </div>
               </div>
             ) : (
-              <form id="eventForm" className="booking-grid" onSubmit={handleSubmit} noValidate>
+              <form id="eventForm" className="contact-form booking-hub-form" onSubmit={handleSubmit} noValidate>
                 {errorMsg && (
-                  <div role="alert" style={{ gridColumn: '1 / -1', background: '#ffebee', color: '#c62828', padding: '12px 15px', borderRadius: '12px', fontSize: '0.9rem' }}>{errorMsg}</div>
+                  <div role="alert" style={{ background: '#ffebee', color: '#c62828', padding: '10px 15px', borderRadius: '10px', fontSize: '0.9rem', marginBottom: '1.25rem', borderLeft: '4px solid #c62828' }}>
+                    {errorMsg}
+                  </div>
                 )}
 
-                <div className="input-group">
-                  <label htmlFor="event-name">Full Name *</label>
-                  <input id="event-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rahul Patil" autoComplete="name" required maxLength={120} />
+                <div className="row" style={{ marginBottom: '1rem' }}>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-name">Full Name <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+                    <input id="event-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rahul Patil" autoComplete="name" required maxLength={120} />
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-phone">WhatsApp / Mobile <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+                    <PhoneInput id="event-phone" value={phone} onChange={setPhone} required />
+                  </div>
                 </div>
-                <div className="input-group">
-                  <label htmlFor="event-phone">WhatsApp / Mobile *</label>
-                  <PhoneInput id="event-phone" value={phone} onChange={setPhone} required />
+
+                <div className="row" style={{ marginBottom: '1rem' }}>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-email">Email (optional)</label>
+                    <input id="event-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-type">Occasion / Event Type <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+                    <select id="event-type" value={eventType} onChange={(e) => setEventType(e.target.value)}>
+                      <option value="Destination Wedding">Destination Wedding</option>
+                      <option value="Birthday Celebration">Birthday Celebration</option>
+                      <option value="Anniversary">Anniversary</option>
+                      <option value="Corporate Retreat">Corporate Retreat</option>
+                      <option value="One-Day Picnic">One-Day Picnic / Outing</option>
+                      <option value="Other Celebration">Other Celebration</option>
+                    </select>
+                  </div>
                 </div>
-                <div className="input-group">
-                  <label htmlFor="event-email">Email (optional)</label>
-                  <input id="event-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+
+                <div className="row" style={{ marginBottom: '1rem' }}>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-date">Preferred Event Date <span aria-hidden="true" style={{ color: 'red' }}>*</span></label>
+                    <input id="event-date" type="date" value={eventDate} min={todayStr} onChange={(e) => setEventDate(e.target.value)} required />
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-guests">Expected Guests</label>
+                    <select id="event-guests" value={expectedGuests} onChange={(e) => setExpectedGuests(e.target.value)}>
+                      <option value="Under 25">Under 25</option>
+                      <option value="25-50">25 - 50</option>
+                      <option value="50-100">50 - 100</option>
+                      <option value="100-250">100 - 250</option>
+                      <option value="250+">250+</option>
+                    </select>
+                  </div>
                 </div>
-                <div className="input-group">
-                  <label htmlFor="event-type">Occasion / Event Type *</label>
-                  <select id="event-type" value={eventType} onChange={(e) => setEventType(e.target.value)}>
-                    <option value="Destination Wedding">Destination Wedding</option>
-                    <option value="Birthday Celebration">Birthday Celebration</option>
-                    <option value="Anniversary">Anniversary</option>
-                    <option value="Corporate Retreat">Corporate Retreat</option>
-                    <option value="One-Day Picnic">One-Day Picnic / Outing</option>
-                    <option value="Other Celebration">Other Celebration</option>
-                  </select>
+
+                <div className="row" style={{ marginBottom: '1rem' }}>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-accommodation">Accommodation Required?</label>
+                    <select id="event-accommodation" value={accommodationReq} onChange={(e) => setAccommodationReq(e.target.value)}>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                      <option value="not-sure">Not sure yet</option>
+                    </select>
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="event-food">Food / Catering Preferences</label>
+                    <select id="event-food" value={foodReq} onChange={(e) => setFoodReq(e.target.value)}>
+                      <option value="yes">Yes, need catering/food</option>
+                      <option value="no">No</option>
+                      <option value="discuss">Would like to discuss</option>
+                    </select>
+                  </div>
                 </div>
-                <div className="input-group">
-                  <label htmlFor="event-date">Preferred Event Date *</label>
-                  <input id="event-date" type="date" value={eventDate} min={todayStr} onChange={(e) => setEventDate(e.target.value)} required />
-                </div>
-                <div className="input-group">
-                  <label htmlFor="event-guests">Expected Guests</label>
-                  <select id="event-guests" value={expectedGuests} onChange={(e) => setExpectedGuests(e.target.value)}>
-                    <option value="Under 25">Under 25</option>
-                    <option value="25-50">25 - 50</option>
-                    <option value="50-100">50 - 100</option>
-                    <option value="100-250">100 - 250</option>
-                    <option value="250+">250+</option>
-                  </select>
-                </div>
-                <div className="input-group">
-                  <label htmlFor="event-accommodation">Accommodation Required?</label>
-                  <select id="event-accommodation" value={accommodationReq} onChange={(e) => setAccommodationReq(e.target.value)}>
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                    <option value="not-sure">Not sure yet</option>
-                  </select>
-                </div>
-                <div className="input-group">
-                  <label htmlFor="event-food">Food / Catering Preferences</label>
-                  <select id="event-food" value={foodReq} onChange={(e) => setFoodReq(e.target.value)}>
-                    <option value="yes">Yes, need catering/food</option>
-                    <option value="no">No</option>
-                    <option value="discuss">Would like to discuss</option>
-                  </select>
-                </div>
-                <div className="input-group">
+
+                <div className="field" style={{ marginBottom: '1rem' }}>
                   <label htmlFor="event-decoration">Decoration Preferences</label>
                   <select id="event-decoration" value={decorationReq} onChange={(e) => setDecorationReq(e.target.value)}>
                     <option value="no">No decoration needed</option>
@@ -238,13 +283,19 @@ export default function BookEvent() {
                     <option value="discuss">Would like to discuss</option>
                   </select>
                 </div>
-                <div className="input-group full">
+
+                <div className="field" style={{ marginBottom: '1.25rem' }}>
                   <label htmlFor="event-message">Special Requests / Notes</label>
                   <textarea id="event-message" value={message} onChange={(e) => setMessage(e.target.value)} rows="4" maxLength={1000} placeholder="Tell us about your event, timing, catering needs, decoration ideas, or any special requests..." />
                 </div>
 
-                <button type="submit" disabled={isLoading} className="submit-btn-event btn-hover" style={{ opacity: isLoading ? 0.7 : 1 }}>
-                  <span>{isLoading ? 'Submitting enquiry…' : 'Submit Event Enquiry'}</span>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="submit-btn btn-hover"
+                  style={{ opacity: isLoading ? 0.7 : 1, cursor: isLoading ? 'not-allowed' : 'pointer' }}
+                >
+                  {isLoading ? 'Submitting enquiry…' : 'Submit Event Enquiry'}
                 </button>
               </form>
             )}

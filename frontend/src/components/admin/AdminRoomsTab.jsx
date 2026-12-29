@@ -107,6 +107,9 @@ export default function AdminRoomsTab({ rooms, offers, onReload, onNotify, onRef
                   {Number(room.weekend_price) > 0 && ` · Weekend/Holiday: ${formatINR(room.weekend_price)}`}
                   {' · '}Capacity: {room.capacity}
                 </div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--forest)', marginBottom: '6px', fontWeight: 700 }}>
+                  Rooms / Units in this category: {Number(room.total_rooms) || 1}
+                </div>
                 <p style={{ fontSize: '0.82rem', color: 'var(--muted)', lineHeight: 1.45, marginBottom: '10px' }}>{room.description}</p>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                   <button type="button" onClick={() => { setEditingRoom(room); setRoomFormOpen(true); }} className="admin-chip-btn">Edit</button>
@@ -197,6 +200,7 @@ function RoomFormModal({ room, onClose, onSaved, onError }) {
   const [weekendPrice, setWeekendPrice] = useState(String(room?.weekend_price || ''));
   const [capacity, setCapacity] = useState(room?.capacity || '2 Guests');
   const [maxGuests, setMaxGuests] = useState(String(room?.maxGuests || 2));
+  const [totalRooms, setTotalRooms] = useState(String(room?.total_rooms || 2));
   const [facilitiesText, setFacilitiesText] = useState(Array.isArray(room?.amenities) ? room.amenities.join(', ') : '');
   const [image, setImage] = useState(room?.image || '');
   const [isActive, setIsActive] = useState(room ? room.is_active : true);
@@ -229,6 +233,7 @@ function RoomFormModal({ room, onClose, onSaved, onError }) {
         weekend_price: Number(weekendPrice) || 0,
         capacity,
         maxGuests: Number(maxGuests) || 2,
+        total_rooms: Math.max(1, Math.min(100, parseInt(totalRooms, 10) || 2)),
         amenities: facilitiesText.split(',').map((s) => s.trim()).filter(Boolean),
         image,
         is_active: isActive
@@ -278,6 +283,13 @@ function RoomFormModal({ room, onClose, onSaved, onError }) {
           <div className="admin-field">
             <label>Max Guests</label>
             <input type="number" min="1" max="20" value={maxGuests} onChange={(e) => setMaxGuests(e.target.value)} />
+          </div>
+          <div className="admin-field full">
+            <label>Total Rooms / Units in This Category *</label>
+            <input type="number" min="1" max="100" required value={totalRooms} onChange={(e) => setTotalRooms(e.target.value)} />
+            <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--muted)', marginTop: '4px' }}>
+              Example: set 2 if Garden View Cottage has 2 separate rooms. One confirmed booking blocks 1 room; remaining rooms stay open for other guests.
+            </span>
           </div>
           <div className="admin-field full">
             <label>Facilities (comma separated)</label>

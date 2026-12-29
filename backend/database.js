@@ -23,6 +23,7 @@ const DEFAULT_ROOMS = [
     weekend_price: 4000,
     capacity: '2 Guests',
     max_guests: 2,
+    total_rooms: 2,
     facilities: ['King Size Bed', 'Attached Bathroom', 'Private Sit-out', 'Garden View', 'Free Parking', '24/7 Hot Water'],
     image_url: '/resort-garden-pathway.jpeg',
     sort_order: 1
@@ -36,6 +37,7 @@ const DEFAULT_ROOMS = [
     weekend_price: 6200,
     capacity: '3-4 Guests',
     max_guests: 4,
+    total_rooms: 2,
     facilities: ['2 Double Beds', 'Spacious Living Area', 'Attached Bathroom', 'Nature & Lawn View', 'Free Parking', '24/7 Hot Water'],
     image_url: '/resort-cottage-courtyard.jpeg',
     sort_order: 2
@@ -49,6 +51,7 @@ const DEFAULT_ROOMS = [
     weekend_price: 5000,
     capacity: '2-3 Guests',
     max_guests: 3,
+    total_rooms: 1,
     facilities: ['Queen Bed + Extra Bed Option', 'Panoramic Hill View', 'Attached Bathroom', 'Private Balcony', 'Free Parking', '24/7 Hot Water'],
     image_url: 'https://images.pexels.com/photos/2187605/pexels-photo-2187605.jpeg?auto=compress&cs=tinysrgb&w=1200',
     sort_order: 3
@@ -318,6 +321,7 @@ async function initializeDatabase() {
         price_unit TEXT DEFAULT '/ night',
         capacity TEXT DEFAULT '2 Guests',
         max_guests INTEGER DEFAULT 2,
+        total_rooms INTEGER NOT NULL DEFAULT 2,
         facilities_json TEXT DEFAULT '[]',
         image_url TEXT DEFAULT '',
         is_active INTEGER DEFAULT 1,
@@ -326,13 +330,16 @@ async function initializeDatabase() {
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    await migrateColumns('rooms', [
+      { name: 'total_rooms', type: 'INTEGER NOT NULL DEFAULT 2' }
+    ]);
     const roomCount = await dbGetAsync('SELECT COUNT(*) AS cnt FROM rooms');
     if (!roomCount || roomCount.cnt === 0) {
       for (const rm of DEFAULT_ROOMS) {
         await dbRunAsync(
-          `INSERT INTO rooms (slug, name, subtitle, description, price, weekend_price, capacity, max_guests, facilities_json, image_url, is_active, sort_order)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-          [rm.slug, rm.name, rm.subtitle, rm.description, rm.price, rm.weekend_price, rm.capacity, rm.max_guests, JSON.stringify(rm.facilities), rm.image_url, rm.sort_order]
+          `INSERT INTO rooms (slug, name, subtitle, description, price, weekend_price, capacity, max_guests, total_rooms, facilities_json, image_url, is_active, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+          [rm.slug, rm.name, rm.subtitle, rm.description, rm.price, rm.weekend_price, rm.capacity, rm.max_guests, rm.total_rooms || 1, JSON.stringify(rm.facilities), rm.image_url, rm.sort_order]
         );
       }
     }

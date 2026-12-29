@@ -20,7 +20,7 @@ function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim());
 }
 
-export default function BookingForm({ initialRoom = '', onSuccess }) {
+export default function BookingForm({ initialRoom = '', onSuccess, embedded = false }) {
   const { rooms: roomsData, settings: resortInfo } = useSiteConfig();
   const [todayStr] = useState(getTodayStr);
   const [tomorrowStr, setTomorrowStr] = useState(getTomorrowStr);
@@ -173,7 +173,12 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
 
   if (bookingSuccess) {
     return (
-      <div className="booking-success-box" style={{ background: '#fff', padding: '30px', borderRadius: '24px', border: '2px solid var(--forest)', textAlign: 'center' }}>
+      <div
+        className="booking-success-box"
+        style={embedded
+          ? { background: 'var(--cream)', padding: '24px', borderRadius: '20px', border: '1px solid var(--border)', textAlign: 'center' }
+          : { background: '#fff', padding: '30px', borderRadius: '24px', border: '2px solid var(--forest)', textAlign: 'center' }}
+      >
         <div style={{ width: '60px', height: '60px', background: 'rgba(46, 125, 50, 0.1)', color: 'var(--forest)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', margin: '0 auto 15px' }} aria-hidden="true">✓</div>
         <h3 style={{ color: 'var(--forest)', fontSize: '1.5rem', marginBottom: '8px' }}>Enquiry Received</h3>
         <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '10px' }}>
@@ -215,7 +220,14 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate style={{ background: '#fff', padding: '30px', borderRadius: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
+    <form
+      className="contact-form"
+      onSubmit={handleSubmit}
+      noValidate
+      style={embedded
+        ? { background: 'transparent', padding: 0, borderRadius: 0, boxShadow: 'none' }
+        : { background: '#fff', padding: '30px', borderRadius: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}
+    >
       {errorMsg && (
         <div role="alert" style={{ background: '#ffebee', color: '#c62828', padding: '10px 15px', borderRadius: '10px', fontSize: '0.9rem', marginBottom: '1.25rem', borderLeft: '4px solid #c62828' }}>
           {errorMsg}
@@ -270,7 +282,12 @@ export default function BookingForm({ initialRoom = '', onSuccess }) {
           <select id="stay-room" value={selectedRoom} onChange={(e) => setSelectedRoom(e.target.value)}>
             {roomsData.map((rm) => {
               const avail = availabilityMap[rm.name];
-              const statusTag = avail && !avail.available ? ' (Unavailable for dates)' : '';
+              let statusTag = '';
+              if (avail && !avail.available) {
+                statusTag = ' (Fully booked for dates)';
+              } else if (avail && Number(avail.totalRooms) > 1 && avail.roomsLeft > 0) {
+                statusTag = ` (${avail.roomsLeft} of ${avail.totalRooms} rooms left)`;
+              }
               return (
                 <option key={rm.id} value={rm.name} disabled={avail && !avail.available}>
                   {rm.name} ({rm.currency}{rm.price}/night){statusTag}
