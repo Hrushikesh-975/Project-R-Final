@@ -8,37 +8,37 @@ export default function Activities() {
       title: 'Swimming Pool Refreshment',
       tag: 'Relaxation',
       description: 'Cool off in our clean swimming pool surrounded by greenery. Perfect for adults and kids alike.',
-      image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&q=80'
+      image: '/activities/swimming-pool.jpg'
     },
     {
       title: 'Rain Dance with Music',
       tag: 'Group Fun',
       description: 'Enjoy energetic water rain dance setups with music, perfect for groups, families, and friends.',
-      image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80'
+      image: '/activities/rain-dance.jpg'
     },
     {
       title: 'Campfire & Starry Nights',
       tag: 'Evening Vibe',
       description: 'Gather around a warm evening campfire under clear starry skies with light music and hot tea.',
-      image: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&q=80'
+      image: '/activities/campfire.jpg'
     },
     {
       title: 'Birthday & Event Parties',
       tag: 'Celebration',
       description: 'Host your special occasions in a calm nature environment with fresh local food and dedicated setup.',
-      image: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80'
+      image: '/activities/birthday-event.jpg'
     },
     {
       title: 'Wedding Ceremonies',
       tag: 'Destination',
       description: 'Plan intimate destination weddings on open green lawns surrounded by natural landscapes.',
-      image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80'
+      image: '/activities/wedding-ceremony.jpg'
     },
     {
       title: 'Nature Walks & Birdwatching',
       tag: 'Explore',
       description: 'Stroll through our 4+ acre green grounds and observe native birds and butterflies in misty mornings.',
-      image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80'
+      image: '/activities/nature-walk-birdwatching.jpg'
     }
   ];
 

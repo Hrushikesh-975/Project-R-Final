@@ -1,3 +1,5 @@
+// Local placeholder photos are stored in /public/events so they load reliably.
+// Replace the matching file in /public/events when resort photos are available.
 export const eventsData = [
   {
     id: 'destination-wedding',
@@ -5,7 +7,7 @@ export const eventsData = [
     tag: 'Grand Celebrations',
     description: 'Celebrate your sacred union amidst serene nature, open lawns, and fresh air with traditional Maharashtrian hospitality.',
     highlights: ['Lawn Venue Access', 'Custom Catering & Feast', 'Decoration Assistance', 'Guest Accommodation'],
-    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80',
+    image: '/events/destination-wedding.jpg',
     priceText: 'Request a Quote'
   },
   {
@@ -14,7 +16,7 @@ export const eventsData = [
     tag: 'Fun & Festive',
     description: 'Host memorable birthday parties with music, rain dance setup, outdoor games, and home-cooked delicious food.',
     highlights: ['Rain Dance & Pool Access', 'Campfire Night', 'Party Setup', 'Special Meal Menu'],
-    image: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80',
+    image: '/events/birthday-party.jpg',
     priceText: 'Request a Quote'
   },
   {
@@ -23,7 +25,7 @@ export const eventsData = [
     tag: 'Team Building',
     description: 'Unplug your team from corporate stress. Ideal environment for strategic workshops, bonding, and relaxation.',
     highlights: ['Group Activity Areas', 'Buffet Dining Options', 'Quiet Meeting Spaces', 'Team Activities'],
-    image: 'https://images.unsplash.com/photo-1533777857419-377a708179b1?w=800&q=80',
+    image: '/events/corporate-retreat.jpg',
     priceText: 'Request a Quote'
   },
   {
@@ -32,7 +34,7 @@ export const eventsData = [
     tag: 'Day Package',
     description: 'Perfect day trip for families, school groups, or friends seeking a refreshing day out in greenery with pool & food.',
     highlights: ['Welcome Drinks & Lunch', 'Swimming Pool Access', 'Rain Dance', 'Evening Tea & Snacks'],
-    image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&q=80',
+    image: '/events/one-day-picnic.jpg',
     priceText: 'Request a Quote'
   }
 ];
