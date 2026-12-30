@@ -49,11 +49,11 @@ In **App Service > Configuration > Application settings**, set:
 | `SESSION_SECRET` | Long random secret value |
 | `DATABASE_PATH` | Persistent path, e.g. `/home/data/bookings.db` |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Optional fixed keys for browser phone push; generated automatically and stored in SQLite if omitted |
-| `SMTP_HOST` | Optional email alerts, e.g. `smtp.gmail.com` |
+| `SMTP_HOST` | Optional email alerts via SMTP, e.g. `smtp.gmail.com` (or configure Gmail + App Password in Admin > Settings) |
 | `SMTP_PORT` | Optional email alerts, `587` (or `465` with `SMTP_SECURE=true`) |
 | `SMTP_USER` | Optional email alerts, sender Gmail/SMTP address |
 | `SMTP_PASS` | Optional email alerts, Gmail App Password (not your normal password) |
-| `ADMIN_NOTIFY_EMAIL` | Optional recipient for admin alerts (defaults to `ADMIN_EMAIL`) |
+| `ADMIN_NOTIFY_EMAIL` | Optional recipient for admin alerts (defaults to `sindhujadhav975@gmail.com`) |
 | `NTFY_TOPIC` | Optional phone push: private topic from the ntfy app (`https://ntfy.sh`) |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Optional phone push via Telegram bot |
 

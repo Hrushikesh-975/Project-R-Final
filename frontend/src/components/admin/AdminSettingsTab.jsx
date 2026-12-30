@@ -3,6 +3,7 @@ import {
   changeAdminPasswordApi,
   getAdminNotificationStatus,
   resolveMediaUrl,
+  saveAdminEmailNotificationSettings,
   sendAdminTestNotification,
   subscribeAdminPush,
   unsubscribeAdminPush,
@@ -29,6 +30,10 @@ export default function AdminSettingsTab({ settings, onReload, onNotify, onRefre
   const [notifyStatus, setNotifyStatus] = useState(null);
   const [notifyStatusLoading, setNotifyStatusLoading] = useState(true);
   const [testingNotify, setTestingNotify] = useState(false);
+  const [emailTo, setEmailTo] = useState('');
+  const [smtpUser, setSmtpUser] = useState('');
+  const [smtpPass, setSmtpPass] = useState('');
+  const [savingEmailSettings, setSavingEmailSettings] = useState(false);
   const [pushSupported] = useState(
     () => typeof window !== 'undefined'
       && 'serviceWorker' in navigator
@@ -43,6 +48,11 @@ export default function AdminSettingsTab({ settings, onReload, onNotify, onRefre
     try {
       const res = await getAdminNotificationStatus();
       setNotifyStatus(res);
+      const email = res?.channels?.email;
+      if (email) {
+        setEmailTo((prev) => prev || email.to || '');
+        setSmtpUser((prev) => prev || email.smtpUser || email.to || '');
+      }
       if (pushSupported) {
         try {
           const reg = await navigator.serviceWorker.getRegistration('/');
@@ -65,6 +75,43 @@ export default function AdminSettingsTab({ settings, onReload, onNotify, onRefre
     }, 0);
     return () => clearTimeout(timer);
   }, [loadNotifyStatus]);
+
+  const handleSaveEmailSettings = async (e) => {
+    e.preventDefault();
+    if (savingEmailSettings) return;
+    const cleanTo = emailTo.trim();
+    const cleanUser = smtpUser.trim();
+    const cleanPass = smtpPass.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(cleanTo)) {
+      onNotify('Please enter a valid notification email address.', 'error');
+      return;
+    }
+    if (!emailPattern.test(cleanUser)) {
+      onNotify('Please enter a valid Gmail/SMTP email address.', 'error');
+      return;
+    }
+    if (!cleanPass && !notifyStatus?.channels?.email?.hasPassword) {
+      onNotify('Please enter the 16-character Gmail App Password.', 'error');
+      return;
+    }
+
+    setSavingEmailSettings(true);
+    try {
+      await saveAdminEmailNotificationSettings({
+        to: cleanTo,
+        smtpUser: cleanUser,
+        smtpPass: cleanPass
+      });
+      setSmtpPass('');
+      onNotify('Email notification settings saved. Tap "Send Test Notification" to verify delivery.', 'success');
+      await loadNotifyStatus();
+    } catch (err) {
+      onNotify(err.message || 'Unable to save email notification settings.', 'error');
+    } finally {
+      setSavingEmailSettings(false);
+    }
+  };
 
   const handleTestNotification = async () => {
     setTestingNotify(true);
@@ -341,7 +388,9 @@ export default function AdminSettingsTab({ settings, onReload, onNotify, onRefre
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '0.9rem' }}>
                 <span style={{ fontWeight: 700, color: 'var(--forest)', minWidth: '150px' }}>Email alerts:</span>
                 <span style={{ color: channels.email?.configured ? '#1b5e20' : '#b71c1c', fontWeight: 600 }}>
-                  {channels.email?.configured ? `Enabled → ${channels.email.to}` : 'Not configured'}
+                  {channels.email?.configured
+                    ? `Enabled → ${channels.email.to} (SMTP)`
+                    : 'Not configured'}
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '0.9rem' }}>
@@ -356,6 +405,61 @@ export default function AdminSettingsTab({ settings, onReload, onNotify, onRefre
                   {channels.telegram?.configured ? 'Enabled' : 'Not configured'}
                 </span>
               </div>
+              <div style={{ marginTop: '4px', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
+                <p style={{ margin: '0 0 10px', fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.6 }}>
+                  <strong style={{ color: 'var(--forest)' }}>Email notification settings:</strong> customer enquiries (stay, event and general queries) will be emailed to this address. Enter a Gmail App Password once to turn on delivery.
+                </p>
+                <form onSubmit={handleSaveEmailSettings} className="admin-form-grid">
+                  <div className="admin-field">
+                    <label htmlFor="notify-email-to">Send enquiry alerts to *</label>
+                    <input
+                      id="notify-email-to"
+                      type="email"
+                      required
+                      value={emailTo}
+                      onChange={(e) => setEmailTo(e.target.value)}
+                      placeholder="sindhujadhav975@gmail.com"
+                    />
+                  </div>
+                  <div className="admin-field">
+                    <label htmlFor="notify-smtp-user">Gmail address (SMTP login) *</label>
+                    <input
+                      id="notify-smtp-user"
+                      type="email"
+                      required
+                      value={smtpUser}
+                      onChange={(e) => setSmtpUser(e.target.value)}
+                      placeholder="sindhujadhav975@gmail.com"
+                    />
+                  </div>
+                  <div className="admin-field full">
+                    <label htmlFor="notify-smtp-pass">
+                      Gmail App Password {channels.email?.hasPassword ? '(leave blank to keep saved password)' : '*'}
+                    </label>
+                    <input
+                      id="notify-smtp-pass"
+                      type="password"
+                      required={!channels.email?.hasPassword}
+                      value={smtpPass}
+                      onChange={(e) => setSmtpPass(e.target.value)}
+                      placeholder={channels.email?.hasPassword ? 'Saved — enter a new one to change' : '16-character Google App Password'}
+                      autoComplete="new-password"
+                    />
+                    <small style={{ display: 'block', marginTop: '6px', color: 'var(--muted)', lineHeight: 1.5 }}>
+                      Create an App Password in{' '}
+                      <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer">
+                        Google Account → Security → App passwords
+                      </a>{' '}
+                      (2-Step Verification must be turned on). Do not use your normal Gmail password.
+                    </small>
+                  </div>
+                  <div className="admin-field full">
+                    <button type="submit" disabled={savingEmailSettings} className="admin-btn-primary">
+                      {savingEmailSettings ? 'Saving...' : 'Save Email Notification Settings'}
+                    </button>
+                  </div>
+                </form>
+              </div>
               {!pushSupported && (
                 <p style={{ background: '#f4f7f3', color: '#31533f', padding: '10px 12px', borderRadius: '10px', fontSize: '0.85rem', lineHeight: 1.6 }}>
                   This browser does not support phone push notifications. Open the admin panel in Chrome on Android, or on iPhone add this site to your Home Screen (iOS 16.4+) and enable alerts from there.
@@ -368,7 +472,7 @@ export default function AdminSettingsTab({ settings, onReload, onNotify, onRefre
               )}
               {!anyNotifyConfigured && (
                 <p style={{ background: '#fff8e1', color: '#6b4f00', padding: '10px 12px', borderRadius: '10px', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  No alerts are active yet. Enable phone notifications below, or add the optional email/ntfy/Telegram settings from <code>backend/.env.example</code> to your server environment variables.
+                  No alerts are active yet. Save the email notification settings above, enable phone notifications below, or add the optional ntfy/Telegram settings from <code>backend/.env.example</code> to your server environment variables.
                 </p>
               )}
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '4px' }}>

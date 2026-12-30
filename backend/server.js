@@ -12,6 +12,7 @@ const rateLimit = require('express-rate-limit');
 const db = require('./database');
 const { authenticateAdmin, requireAdminAuth, logoutToken, changeAdminPassword } = require('./authMiddleware');
 const { notifyNewInquiry, getNotificationStatus, sendTestNotification } = require('./notifications');
+const { saveEmailConfig } = require('./emailConfig');
 const push = require('./push');
 
 const app = express();
@@ -1809,6 +1810,28 @@ app.get('/api/admin/notifications/status', requireAdminAuth, async (req, res) =>
     res.json({ success: true, ...status });
   } catch (err) {
     res.status(500).json({ success: false, error: 'Unable to read notification status.' });
+  }
+});
+
+app.put('/api/admin/notifications/email', requireAdminAuth, async (req, res) => {
+  try {
+    const body = req.body || {};
+    await saveEmailConfig({
+      to: body.to,
+      smtpUser: body.smtpUser,
+      smtpPass: body.smtpPass
+    });
+    const status = await getNotificationStatus();
+    res.json({
+      success: true,
+      message: 'Email notification settings saved. Send a test notification to verify delivery.',
+      channels: status.channels
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({
+      success: false,
+      error: err.status ? err.message : 'Unable to save email notification settings.'
+    });
   }
 });
 

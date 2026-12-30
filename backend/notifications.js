@@ -2,25 +2,20 @@
  * Admin notification service.
  *
  * Sends instant alerts whenever a customer submits a new enquiry.
- * Supported channels (each is optional and enabled only when its env vars are set):
- *   - Email via SMTP (e.g. Gmail with an App Password)
+ * Supported channels:
+ *   - Email via SMTP (Gmail App Password configured in Admin > Settings or SMTP_* env vars)
  *   - Phone push via Telegram Bot
  *   - Phone push via ntfy (free push app, no account needed)
+ *   - Browser/phone push via Web Push
  */
+
+const { getEmailConfig } = require('./emailConfig');
 
 const EMAIL_REPLY_TO_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function env(key) {
   const value = process.env[key];
   return typeof value === 'string' ? value.trim() : '';
-}
-
-function isTrue(value) {
-  return /^(1|true|yes|on)$/i.test(String(value || '').trim());
-}
-
-function getAdminNotifyEmail() {
-  return env('ADMIN_NOTIFY_EMAIL') || env('SMTP_TO') || env('ADMIN_EMAIL') || 'ajaranisargresort@gmail.com';
 }
 
 function formatIST(date = new Date()) {
@@ -48,11 +43,8 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function isEmailChannelConfigured() {
-  const host = env('SMTP_HOST');
-  const user = env('SMTP_USER');
-  const pass = env('SMTP_PASS');
-  return Boolean(host && user && pass);
+function isSmtpConfigured(config) {
+  return Boolean(config && config.host && config.user && config.pass);
 }
 
 function isTelegramConfigured() {
@@ -63,12 +55,17 @@ function isNtfyConfigured() {
   return Boolean(env('NTFY_TOPIC'));
 }
 
-function getChannelStatus() {
+async function getChannelStatus() {
+  const emailConfig = await getEmailConfig();
+  const emailConfigured = isSmtpConfigured(emailConfig);
   return {
     email: {
-      configured: isEmailChannelConfigured(),
-      provider: isEmailChannelConfigured() ? env('SMTP_HOST') : null,
-      to: isEmailChannelConfigured() ? getAdminNotifyEmail() : null
+      configured: emailConfigured,
+      provider: emailConfigured ? emailConfig.host : null,
+      delivery: 'smtp',
+      to: emailConfig.to,
+      smtpUser: emailConfig.user,
+      hasPassword: Boolean(emailConfig.pass)
     },
     telegram: {
       configured: isTelegramConfigured()
@@ -81,7 +78,7 @@ function getChannelStatus() {
 }
 
 async function getNotificationStatus() {
-  const channels = getChannelStatus();
+  const channels = await getChannelStatus();
   let pushStatus = { available: false, configured: false, subscriberCount: 0, publicKey: null };
   try {
     // eslint-disable-next-line global-require
@@ -136,8 +133,9 @@ function buildMessage(kindLabel, entries, meta = {}) {
 }
 
 async function sendEmail(message, replyTo) {
-  if (!isEmailChannelConfigured()) {
-    return { channel: 'email', ok: false, skipped: true, reason: 'SMTP is not configured.' };
+  const config = await getEmailConfig();
+  if (!isSmtpConfigured(config)) {
+    return { channel: 'email', ok: false, skipped: true, reason: 'Email alerts are not configured. Add the Gmail App Password in Admin > Settings.' };
   }
 
   let nodemailer;
@@ -149,19 +147,13 @@ async function sendEmail(message, replyTo) {
     return { channel: 'email', ok: false, error: `nodemailer is not installed (${err.message})` };
   }
 
-  const host = env('SMTP_HOST');
-  const port = Number(env('SMTP_PORT')) || 587;
-  const secure = env('SMTP_SECURE') ? isTrue(env('SMTP_SECURE')) : port === 465;
-  const user = env('SMTP_USER');
-  const pass = env('SMTP_PASS');
-  const to = getAdminNotifyEmail();
-  const from = env('SMTP_FROM') || `"Ajara Nisarga Resort" <${user}>`;
+  const from = config.from || `"Ajara Nisarga Resort" <${config.user}>`;
 
   const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    auth: { user, pass },
+    host: config.host,
+    port: config.port,
+    secure: config.secure,
+    auth: { user: config.user, pass: config.pass },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 15000
@@ -169,7 +161,7 @@ async function sendEmail(message, replyTo) {
 
   const mail = {
     from,
-    to,
+    to: config.to,
     subject: message.subject,
     text: message.text,
     html: message.html
@@ -179,7 +171,7 @@ async function sendEmail(message, replyTo) {
   }
 
   await transporter.sendMail(mail);
-  return { channel: 'email', ok: true, to };
+  return { channel: 'email', ok: true, to: config.to, provider: 'smtp' };
 }
 
 function splitText(text, maxLength = 3900) {
@@ -288,8 +280,8 @@ async function notifyNewInquiry(kindLabel, entries, meta = {}) {
       runChannel('ntfy', (msg) => sendNtfy(msg), message),
       runChannel('push', (msg) => sendWebPush(msg), message)
     ]);
-    if (results.every((r) => r.skipped)) {
-      console.warn('[notify] No notification channel is configured. Enable phone notifications in Admin > Settings, or configure SMTP_*/NTFY_TOPIC/TELEGRAM_* environment variables.');
+    if (results.every((r) => r.skipped || !r.ok)) {
+      console.warn('[notify] No notification was delivered. Configure email alerts in Admin > Settings or check server logs.');
     }
     return results;
   } catch (err) {

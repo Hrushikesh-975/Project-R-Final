@@ -410,6 +410,13 @@ export async function getAdminNotificationStatus() {
   return adminFetch('/api/admin/notifications/status', { method: 'GET' });
 }
 
+export async function saveAdminEmailNotificationSettings(payload) {
+  return adminFetch('/api/admin/notifications/email', {
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  });
+}
+
 export async function sendAdminTestNotification() {
   return adminFetch('/api/admin/notifications/test', { method: 'POST' });
 }
